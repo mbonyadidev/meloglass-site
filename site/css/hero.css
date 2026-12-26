@@ -1,0 +1,14 @@
+/* Hero: floating glass bars -> logo -> handwritten name (driven by js/hero.js) */
+.hero{position:relative;height:100vh;height:100svh}
+.stage{position:relative;height:100%;overflow:hidden}
+#heroCanvas,#heroInk{position:absolute;inset:0;width:100%;height:100%}
+#heroInk{overflow:visible;pointer-events:none;filter:drop-shadow(0 0 12px rgba(153,113,255,.45))}
+.hero-cta{
+  position:absolute;left:0;right:0;bottom:10vh;text-align:center;padding:0 16px;
+  opacity:0;transform:translateY(30px) scale(.96);transition:opacity .6s,transform .8s var(--sp);pointer-events:none;
+}
+.hero-cta.show{opacity:1;transform:none;pointer-events:auto}
+.hero-cta p{margin-bottom:18px;color:var(--m);font-size:1.05rem}
+.hero-cta .btn+.btn{margin-inline-start:10px}
+@media(max-width:520px){.hero-cta .btn{padding:11px 22px}.hero-cta .btn+.btn{margin:10px 0 0}}
+

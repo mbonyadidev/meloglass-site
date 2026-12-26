@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملوگلس | MeloGlass – موزیک پلیر آفلاین اندروید</title>
+<meta name="description" content="ملوگلس (MeloGlass) یک موزیک پلیر آفلاین برای اندروید با طراحی شیشه‌ای، جست‌وجوی هوشمند فارسی و فینگلیش، استودیو صدا و بدون نیاز به ثبت‌نام.">
+<meta name="theme-color" content="#07061a">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/footer.css">
+</head>
+<body>
+<a class="skip" href="#features">پرش به محتوا</a>
+
+<div class="nav-wrap"><nav class="nav glass" id="nav" aria-label="منوی اصلی"><span class="ind" id="ind"></span>
+<a href="#home" class="on">خانه</a><a href="#about-open" data-sec="about">معرفی</a><a href="#features">ویژگی‌ها</a><a href="#reviews">نظرات</a><a href="#download">دانلود</a></nav></div>
+
+<!-- ============ HERO ============ -->
+<header id="home" class="hero">
+<div class="stage">
+<h1 class="sr-only">ملوگلس (MeloGlass) – موزیک پلیر آفلاین اندروید</h1>
+<canvas id="heroCanvas" aria-hidden="true"></canvas>
+<svg id="heroInk" aria-hidden="true" preserveAspectRatio="none">
+<defs><linearGradient id="inkGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="4815" y2="0"><stop offset="0" stop-color="#9971ff"/><stop offset=".5" stop-color="#55bdff"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>
+<g id="inkGroup"></g>
+<circle id="pen" r="10" cx="-50" cy="-50" fill="#55bdff" stroke="rgba(255,255,255,.7)" stroke-width="1.2" opacity="0"/>
+<circle id="penShine" r="3" cx="-50" cy="-50" fill="rgba(255,255,255,.75)" opacity="0"/>
+</svg>
+<div class="hero-cta" id="cta"><p>موزیک پلیر اندروید با طراحی شیشه‌ای</p><a class="btn" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>دانلود ملوگلس</a><a class="btn ghost" href="#features">ویژگی‌ها</a></div>
+</div>
+</header>
+
+<main>
+<!-- ============ ABOUT (scroll scene: CD ring grows into a box, texts + visualizer appear, then it folds back) ============ -->
+<section class="about-scene" id="about" aria-labelledby="aboutTitle">
+<span id="about-open" class="about-anchor" aria-hidden="true"></span>
+<div class="about-stage" id="aboutStage">
+<div class="cd-box glass" id="cdBox">
+<div class="cd-content" id="cdContent">
+<div class="ab-item sec-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i8-n"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></g></svg></span><div><h2 id="aboutTitle">ملوگلس چیه؟</h2><p class="sub">پلیر موسیقی برای اندروید</p></div></div>
+<p class="ab-item ab-text">ملوگلس یک موزیک پلیر برای اندروید است با ظاهر شیشه‌ای (Liquid Glass). آهنگ‌های خودت رو از حافظهٔ گوشی پیدا می‌کنه، مرتب می‌کنه و با ویژوالایزر، استودیو صدا و جست‌وجوی هوشمند فارسی و فینگلیش پخش می‌کنه؛ بدون ثبت‌نام.</p>
+<div class="ab-item chips"><span class="glass chip">بدون ثبت‌نام</span><span class="glass chip">فارسی و English</span><span class="glass chip">۵ باند اکولایزر</span><span class="glass chip">اندروید ۸ به بالا</span></div>
+<div class="ab-item viz-wrap"><canvas id="vizCanvas" aria-hidden="true"></canvas></div>
+</div>
+<div class="cd-disc" id="cdDisc" aria-hidden="true"><i></i></div>
+</div>
+</div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="s" id="features">
+<div class="sec-head rv"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i9-s" d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg></span><div><h2>ویژگی‌ها و قابلیت‌های ملوگلس</h2><p class="sub">هر چیزی که در آخرین به‌روزرسانی ملوگلس منتشر شده.</p></div></div>
+<div class="f-grid">
+<article class="glass f-card rv" id="f-play" style="--i:0"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="i1-ring" cx="12" cy="12" r="9"/><path class="i1-play" d="M10 8.3v7.4l6-3.7z"/></svg></span><h3>پخش و ظاهر<small>Playback & Look</small></h3></div><ul><li>طراحی شیشه‌ای (Liquid Glass) با نوار پایین دایره‌ای که موقع جابه‌جایی خم می‌شه</li><li>تم و رنگ دلخواه، پس‌زمینه از گالری با برش عکس، و حرکت پس‌زمینه با تکان گوشی</li><li>چند استایل برای صفحهٔ پخش و ویژوالایزر صدا (میله‌ای، مداری، موج، طیف، حلقه و ...)، همه هم‌رنگ تم</li><li>مینی‌پلیر با انیمیشن تبدیل از صفحهٔ پخش، اسم متحرک مثل زیرنویس اخبار، و دکمهٔ پخش/توقف که با انیمیشن تغییر شکل می‌ده</li><li>حالت رانندگی با دکمه‌های بزرگ</li><li>فارسی و انگلیسی کامل، راست‌به‌چپ، با پیش‌فرضِ زبان گوشی</li></ul></article>
+<article class="glass f-card rv" id="f-library" style="--i:1"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i2-a" d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path class="i2-c" d="M3 16.5l9 4.5 9-4.5"/></svg></span><h3>کتابخانه و سازمان‌دهی<small>Library</small></h3></div><ul><li>صفحهٔ خانه با کارت‌های کناری: پیشنهاد این ساعت، آخرین پخش، تازه‌ها، پرپخش، فراموش‌شده و محبوب</li><li>گروه و زیرگروه برای آهنگ‌ها، با عکس و مسیر کامل</li><li>قفل گروه با پین یا اثر انگشت؛ پین با باکس‌های جدا مثل کد ورود تلگرام</li><li>صف پخش با کشیدن برای جابه‌جایی، «پخش بعدی»، و انتخاب چندتایی</li><li>پخش تصادفی هوشمند</li><li>اسکن عمیق پوشه‌های تلگرام، شیرایت، بلوتوث، دانلود و پیام‌رسان‌ها (پیام‌های صوتی فیلتر می‌شن)</li></ul></article>
+<article class="glass f-card rv" id="f-search" style="--i:2"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i3-g"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></svg></span><h3>جست‌وجو<small>Smart Search</small></h3></div><ul><li>جست‌وجوی هوشمند که غلط تایپی، «ي/ك» عربی، اعراب و نیم‌فاصله رو تحمل می‌کنه</li><li>فارسی و فینگلیش همدیگه رو پیدا می‌کنن («ستاره» ⇄ Setare)</li><li>جست‌وجوی صوتی («Hey Google, play ...»)</li></ul></article>
+<article class="glass f-card rv" id="f-studio" style="--i:0"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i4"><rect x="3.5" y="9" width="3.4" height="12" rx="1.7"/><rect x="8.6" y="3" width="3.4" height="18" rx="1.7"/><rect x="13.7" y="7" width="3.4" height="14" rx="1.7"/><rect x="18.8" y="11" width="3.4" height="10" rx="1.7"/></g></svg></span><h3>استودیو صدا<small>Audio Studio</small></h3></div><ul><li>اکولایزر ۵ باند، تقویت بیس، صدای فراگیر و پژواک</li><li>حالت 8k با چرخش نرم صدا بین چپ و راست و پژواک</li><li>DJ: وصل کردن دو آهنگ سر بیت، با افکت اتصال و فید قابل‌تنظیم</li><li>پروفایل صدای جدا برای هر آهنگ، سرعت و زیر و بمی</li></ul></article>
+<article class="glass f-card rv" id="f-tools" style="--i:1"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><circle class="i5-k" cx="9" cy="7" r="2.2"/><circle class="i5-k" cx="15" cy="12" r="2.2"/><circle class="i5-k" cx="9" cy="17" r="2.2"/></svg></span><h3>ابزارها<small>Tools</small></h3></div><ul><li>ویرایش اطلاعات آهنگ، کاور، متن آهنگ و LRC، و نوشتن تگ داخل خود فایل</li><li>اصلاح گروهی اسم خواننده‌ها (پاکسازی @آیدی و اسم سایت)</li><li>استخراج صدا از ویدیو با کاتر و پیش‌شنیدن</li><li>ساخت رینگتون</li><li>آمار شنیدن با کارت اشتراک مناسب استوری</li></ul></article>
+<article class="glass f-card rv" id="f-share" style="--i:2"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i6-l" d="M8.4 10.9l7.2-3.8M8.4 13.1l7.2 3.8"/><circle class="i6-n" cx="6" cy="12" r="2.7"/><circle class="i6-n" cx="18" cy="6" r="2.7"/><circle class="i6-n" cx="18" cy="18" r="2.7"/></svg></span><h3>اشتراک‌گذاری<small>Sharing</small></h3></div><ul><li>اتاق آهنگ: گوش دادن همزمان با دوستان، با ساعت مشترک</li><li>انتقال آهنگ: فرستادن آهنگ به دوست</li></ul></article>
+<article class="glass f-card rv" id="f-more" style="--i:0"><div class="f-head"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i7-bell"><path d="M6 16v-5a6 6 0 0112 0v5l1.6 2H4.4z"/><path d="M10 21a2 2 0 004 0"/></g></svg></span><h3>دیگر ویژگی‌ها<small>More</small></h3></div><ul><li>اعلان با کنترل کامل، ویجت، تایمر خواب</li><li>پشتیبان‌گیری و بازنشانی تنظیمات</li><li>بدون نیاز به ثبت‌نام (مجوزها فقط برای موسیقی، اعلان و میکروفون برای ویژوالایزر و اثر انگشت)</li></ul></article>
+</div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section class="s" id="reviews">
+<div class="sec-head rv"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/><circle class="i10-d" cx="8.5" cy="10.5" r="1"/><circle class="i10-d" cx="12" cy="10.5" r="1"/><circle class="i10-d" cx="15.5" cy="10.5" r="1"/></svg></span><div><h2>نظرات کاربران</h2><p class="sub">تجربهٔ خودت از ملوگلس رو با بقیه به اشتراک بذار.</p></div></div>
+<div class="rev-layout">
+<div class="glass rev-sum rv" style="--i:0">
+<div class="big" id="revAvg">—</div><div class="stars" id="revStars" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></div>
+<p id="revCount">هنوز نظری ثبت نشده</p>
+<form class="rev-form" id="revForm" novalidate>
+<input type="text" id="revName" maxlength="40" placeholder="نام شما" autocomplete="name" aria-label="نام شما">
+<div class="star-pick" id="starPick" role="radiogroup" aria-label="امتیاز"><button type="button" role="radio" aria-checked="false" aria-label="1 ستاره" data-v="1"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="2 ستاره" data-v="2"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="3 ستاره" data-v="3"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="4 ستاره" data-v="4"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="5 ستاره" data-v="5"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button></div>
+<textarea id="revText" maxlength="400" placeholder="نظرت دربارهٔ ملوگلس..." aria-label="متن نظر"></textarea>
+<button class="btn" type="submit">ثبت نظر</button>
+<div class="rev-msg" id="revMsg" role="status"></div>
+</form></div>
+<div class="rev-list" id="revList"></div>
+</div>
+</section>
+
+<!-- ============ DOWNLOAD ============ -->
+<section class="s" id="download">
+<div class="sec-head rv"><span class="ico sm" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="i11-a"><path d="M12 4v11M7 11l5 5 5-5"/></g><path d="M5 20h14"/></svg></span><div><h2>دانلود ملوگلس</h2><p class="sub">از دانلود مستقیم یا لینک‌های دیگر استفاده کن.</p></div></div>
+<div class="dl">
+<div class="glass dl-main rv" style="--i:0"><div class="disc"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span></div><h3>دانلود مستقیم</h3><p>فایل برنامه به‌صورت مستقیم از همین سایت.</p><a class="btn" id="dlDirect" href="#download" aria-disabled="true">به‌زودی</a></div>
+<div class="dl-side">
+<div class="glass oth rv" data-mirror="0" style="--i:1"><span class="dot"></span><div><b>لینک دانلود ۱</b><small>به‌زودی</small></div></div>
+<div class="glass oth rv" data-mirror="1" style="--i:2"><span class="dot"></span><div><b>لینک دانلود ۲</b><small>به‌زودی</small></div></div>
+<div class="glass oth rv" data-mirror="2" style="--i:3"><span class="dot"></span><div><b>لینک دانلود ۳</b><small>به‌زودی</small></div></div>
+</div></div>
+<dl class="glass spec rv">
+<div><dt>سیستم‌عامل</dt><dd>اندروید ۸ به بالا</dd></div>
+<div><dt>حساب کاربری</dt><dd>بدون نیاز به ثبت‌نام</dd></div>
+<div><dt>زبان</dt><dd>فارسی و English</dd></div>
+<div><dt>مجوزها</dt><dd>موسیقی، اعلان، میکروفون (ویژوالایزر) و اثر انگشت</dd></div>
+</dl>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot" id="footer">
+<div class="foot-in">
+<div><div class="brand"><img src="assets/img/logo.svg" width="46" height="46" alt="لوگوی ملوگلس"><b class="script">MeloGlass</b></div><p class="foot-about">ملوگلس؛ موزیک پلیر اندروید با طراحی شیشه‌ای. بدون ثبت‌نام، با ظاهری که از آهنگ‌هات لذت ببری.</p></div>
+<div><h4><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>دسترسی سریع</h4><ul><li><a href="#home">خانه</a></li><li><a href="#about-open">معرفی</a></li><li><a href="#features">ویژگی‌ها</a></li><li><a href="#reviews">نظرات</a></li><li><a href="#download">دانلود</a></li></ul></div>
+<div><h4><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg></span>ویژگی‌ها</h4><ul><li><a href="#f-play">پخش و ظاهر</a></li><li><a href="#f-library">کتابخانه و سازمان‌دهی</a></li><li><a href="#f-search">جست‌وجو</a></li><li><a href="#f-studio">استودیو صدا</a></li><li><a href="#f-tools">ابزارها</a></li></ul></div>
+<div><h4><span class="ico xs" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>مشخصات</h4><ul><li>اندروید ۸ به بالا</li><li>بدون نیاز به ثبت‌نام</li><li>فارسی و English</li><li>پخش و مدیریت آهنگ‌های گوشی</li></ul></div>
+</div>
+<div class="foot-bottom"><div class="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.5a3.5 3.5 0 100 5"/></svg><span>تمامی حقوق این وب‌سایت برای ملوگلس محفوظ است. <span id="year">۱۴۰۵</span></span></div></div>
+<a class="dev glass" href="https://thebonyadi.ir" target="_blank" rel="noopener" aria-label="توسعه‌دهنده و برنامه‌نویس"><span class="dev-code" aria-hidden="true"><i class="lt">&lt;</i><i class="sl">/</i><i class="gt">&gt;</i></span><span class="dev-text">توسعه‌دهنده و برنامه‌نویس</span></a>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/logo-text.js"></script>
+<script src="js/reviews-data.js"></script>
+<script src="js/bg-icons.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/about.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/reviews.js"></script>
+<script src="js/roll3d.js"></script>
+</body>
+</html>

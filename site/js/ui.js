@@ -1,0 +1,55 @@
+/* Navigation indicator, scroll reveal, card glow, config wiring, footer year. */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+
+  /* nav */
+  var nav = $('#nav'), ind = $('#ind'), links = $$('#nav a');
+  function setInd(a) {
+    if (!a) return;
+    var nr = nav.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    ind.style.width = ar.width + 'px'; ind.style.transform = 'translateX(' + (ar.left - nr.left) + 'px)';
+  }
+  function act(id) { links.forEach(function (a) { a.classList.toggle('on', (a.getAttribute('data-sec') || a.getAttribute('href').slice(1)) === id); }); setInd(nav.querySelector('a.on')); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) act(e.target.id); }); }, { rootMargin: '-45% 0px -50% 0px' });
+    ['home', 'about', 'features', 'reviews', 'download'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+  links.forEach(function (a) { a.addEventListener('click', function () { act(a.getAttribute('data-sec') || a.getAttribute('href').slice(1)); }); });
+  addEventListener('resize', function () { setInd(nav.querySelector('a.on')); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setInd(nav.querySelector('a.on')); });
+
+  /* reveal */
+  var rvs = $$('.rv');
+  if ('IntersectionObserver' in window) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in'); ro.unobserve(e.target);
+        setTimeout(function () { e.target.classList.add('done'); }, 1400);
+      });
+    }, { threshold: .12 });
+    rvs.forEach(function (el) { ro.observe(el); });
+  } else rvs.forEach(function (el) { el.classList.add('in', 'done'); });
+
+  /* cursor glow on feature cards */
+  $$('.f-card').forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* download links from config */
+  var cfg = window.MELO_CONFIG || {}, main = $('#dlDirect');
+  if (cfg.directDownload && main) { main.href = cfg.directDownload; main.removeAttribute('aria-disabled'); main.textContent = 'دانلود APK'; main.setAttribute('download', ''); }
+  $$('[data-mirror]').forEach(function (el) {
+    var url = (cfg.mirrors || [])[+el.getAttribute('data-mirror')];
+    if (!url) return;
+    var a = document.createElement('a'); a.className = el.className; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = el.innerHTML;
+    a.querySelector('small').textContent = 'باز کردن لینک'; el.parentNode.replaceChild(a, el);
+  });
+
+  /* current Persian year */
+  try { var y = $('#year'); if (y) y.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric' }).format(new Date()); } catch (e) {}
+})();

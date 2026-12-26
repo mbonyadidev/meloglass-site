@@ -1,0 +1,51 @@
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# ---- Editors / IDEs ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ---- Node / tooling (if you add any later) ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json.bak
+.npm/
+.cache/
+.parcel-cache/
+
+# ---- Build output ----
+dist/
+build/
+out/
+coverage/
+
+# ---- Secrets / local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.local
+
+# ---- Logs & temp ----
+*.log
+tmp/
+temp/
+
+# ---- Archives & large binaries ----
+# Don't commit packages or installers. Publish the APK from GitHub Releases
+# and put its URL in site/js/config.js instead.
+*.zip
+*.rar
+*.7z
+*.apk
+*.aab
