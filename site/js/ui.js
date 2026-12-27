@@ -19,18 +19,26 @@
   addEventListener('resize', function () { setInd(nav.querySelector('a.on')); });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setInd(nav.querySelector('a.on')); });
 
-  /* reveal */
-  var rvs = $$('.rv');
+  /* reveal on scroll (texts and boxes, also reviews that are added later) */
+  var ro = null;
   if ('IntersectionObserver' in window) {
-    var ro = new IntersectionObserver(function (es) {
+    ro = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.classList.add('in'); ro.unobserve(e.target);
-        setTimeout(function () { e.target.classList.add('done'); }, 1400);
+        setTimeout(function () { e.target.classList.add('done'); }, 1500);
       });
-    }, { threshold: .12 });
-    rvs.forEach(function (el) { ro.observe(el); });
-  } else rvs.forEach(function (el) { el.classList.add('in', 'done'); });
+    }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  }
+  function watch() {
+    $$('.rv:not([data-w])').forEach(function (el) {
+      el.setAttribute('data-w', '');
+      if (ro) ro.observe(el); else el.classList.add('in', 'done');
+    });
+  }
+  watch();
+  var rl = $('#revList');
+  if (rl && 'MutationObserver' in window) new MutationObserver(watch).observe(rl, { childList: true });
 
   /* cursor glow on feature cards */
   $$('.f-card').forEach(function (c) {

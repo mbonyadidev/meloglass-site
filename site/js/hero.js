@@ -1,7 +1,8 @@
 /* MeloGlass hero (autoplays on load, no scroll needed):
    5 floating glass bars -> gather into the logo -> logo moves left -> a circle splits off
    the last bar and writes "MeloGlass" -> circle returns to the bar -> everything bursts -> loop.
-   The whole story is played SPEED x faster and repeats every CYCLE seconds (the burst is the last part of each cycle). */
+   The story is played SPEED x faster. When the name is written the logo + wordmark keep flowing softly (idle motion);
+   BURST_DELAY seconds after the writing ends everything bursts and the loop restarts. */
 (function () {
   'use strict';
   var hero = document.getElementById('home'), cv = document.getElementById('heroCanvas');
@@ -139,8 +140,11 @@
   }
 
   var el = 0, T0 = 0, visible = true, raf = 0, DONE = 10.6;
-  var SPEED = 2.8, CYCLE = 5, BURST_AT = 4.4;   /* story speed-up, loop length (s), burst start inside the loop (s) */
-  var parts = [], burstOn = false, inkBurst = false, cycleIdx = 0;
+  var SPEED = 2.8, BURST_DELAY = 5;               /* story speed-up; seconds between "writing finished" and the burst */
+  var WRITE_END = 10.4 / SPEED;                   /* loop second at which the pen is back on the bar (writing finished) */
+  var BURST_AT = WRITE_END + BURST_DELAY, CYCLE = BURST_AT + .6;
+  var parts = [], burstOn = false, inkMoved = false, cycleIdx = 0, grpShift = false;
+  var gradEl = document.getElementById('inkGrad'), typedEl = document.getElementById('typed');
 
   /* ---------- burst: particles + shock rings + scattered wordmark ---------- */
   function spawnBurst() {
@@ -168,24 +172,36 @@
   }
   function resetInk() {
     glyphs.forEach(function (g) { g.paths.forEach(function (p) { p.removeAttribute('transform'); }); });
-    grp.style.opacity = 1; inkBurst = false;
+    grp.style.opacity = 1; inkMoved = false;
   }
-  function applyBurstInk(bu) {
-    if (bu <= 0) { if (inkBurst) resetInk(); return; }
-    inkBurst = true;
-    var be = eo(bu);
-    glyphs.forEach(function (g) {
-      var dx = ((g.cx - g.mx) * .7 + g.rx * 900) * be, dy = ((g.cy - g.my) * .6 + g.ry * 1000) * be;
-      var tr = 'translate(' + dx + ' ' + dy + ') translate(' + g.cx + ' ' + g.cy + ') rotate(' + (g.rr * 80 * be) + ') scale(' + (1 - .5 * be) +
+  /* wordmark: soft wave while idle, scattering while bursting */
+  function applyInk(bu, idle, t) {
+    if (bu <= 0 && idle <= .001) { if (inkMoved) resetInk(); return; }
+    inkMoved = true;
+    var be = bu > 0 ? eo(bu) : 0;
+    glyphs.forEach(function (g, gi) {
+      var dx = 0, dy = 0, rot = 0, sc = 1;
+      if (idle > 0) {
+        dy = Math.sin(t * 1.5 - gi * .55) * 34 * idle;
+        rot = Math.sin(t * 1.1 + gi * .8) * 1.4 * idle;
+        sc = 1 + Math.sin(t * 1.9 - gi * .6) * .012 * idle;
+      }
+      if (be > 0) {
+        dx += ((g.cx - g.mx) * .7 + g.rx * 900) * be; dy += ((g.cy - g.my) * .6 + g.ry * 1000) * be;
+        rot += g.rr * 80 * be; sc *= 1 - .5 * be;
+      }
+      var tr = 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') translate(' + g.cx + ' ' + g.cy + ') rotate(' + rot.toFixed(2) + ') scale(' + sc.toFixed(4) +
         ') translate(' + (-g.cx) + ' ' + (-g.cy) + ')';
       g.paths.forEach(function (p) { p.setAttribute('transform', tr); });
     });
-    grp.style.opacity = 1 - sm(bu * 1.1);
+    grp.style.opacity = bu > 0 ? 1 - sm(bu * 1.1) : 1;
   }
   function draw(t) {
     var cc = RM ? 0 : el % CYCLE;                                  /* seconds inside the current loop */
     var e = RM ? DONE : Math.min(cc * SPEED, DONE);               /* story time (the original 10.6 s timeline) */
     var bu = RM ? 0 : clamp((cc - BURST_AT) / (CYCLE - BURST_AT)); /* burst progress 0..1 */
+    var idle = RM ? 0 : sm(clamp((cc - WRITE_END) / 1.2)) * (1 - sm(clamp(bu * 1.6)));   /* soft idle motion once the name is written */
+    var dyB = Math.sin(t * 1.15) * G.Lh * .045 * idle;                                  /* whole lockup floats gently */
     if (bu > 0 && !burstOn) { burstOn = true; spawnBurst(); }
     else if (bu <= 0 && burstOn) { burstOn = false; parts = []; }
     ctx.clearRect(0, 0, W, H);
@@ -205,6 +221,7 @@
       th *= 1 + .05 * Math.sin(t * 3 + j * 1.1) * ti * (1 - t3);
       x = lerp(x, tx, ti); y = lerp(y, ty, ti); h = lerp(h, th, ti); w = lerp(w, tw, ti);
       ang = lerp(ang, 0, ti);
+      if (idle > 0) { y += dyB + Math.sin(t * 1.7 + j * .8) * G.Lh * .03 * idle; h *= 1 + .07 * Math.sin(t * 2.1 + j * .9) * idle; }
       var col = mix(b.col, LOGO_COL[j], ti), al = lerp(.8, 1, ti);
       if (bu > 0) {
         var be = eo(bu);
@@ -231,7 +248,14 @@
       gl.fill.style.opacity = sm((u - .55) / .75);
     }
 
-    applyBurstInk(bu);
+    applyInk(bu, idle, t);
+    if (idle > 0 || grpShift) {
+      grp.setAttribute('transform', 'translate(' + G.tx + ',' + (G.ty + dyB) + ') scale(' + G.k + ')'); grpShift = idle > 0;
+      if (gradEl) {                                   /* colour flows slowly along the name */
+        var sh = Math.sin(t * .7) * 1100 * idle;
+        gradEl.setAttribute('x1', -sh); gradEl.setAttribute('x2', 4815 - sh);
+      }
+    }
 
     /* the pen circle */
     var visiblePen = e > 4.8 && !(tr >= 1);
@@ -249,7 +273,28 @@
       pen.style.opacity = 1; shine.style.opacity = 1;
     } else { pen.style.opacity = 0; shine.style.opacity = 0; }
 
-    if (e > 10.2) cta.classList.add('show');      /* buttons stay visible across loops */
+    if (e > 10.2 && !cta.classList.contains('show')) { cta.classList.add('show'); startTyper(); }   /* stays visible across loops */
+  }
+
+  /* tagline: "موزیک پلیر اندروید با" is fixed, the rest types / erases through other features */
+  var PHRASES = ['طراحی شیشه‌ای', 'جست‌وجوی هوشمند فارسی و فینگلیش', 'اکولایزر ۵ باند و استودیو صدا', 'ویژوالایزر هم‌رنگ تم',
+    'حالت DJ و اتصال دو آهنگ', 'اتاق آهنگ برای گوش دادن با دوستان', 'حالت رانندگی با دکمه‌های بزرگ', 'بدون نیاز به ثبت‌نام'];
+  var typing = false;
+  function startTyper() {
+    if (typing || RM || !typedEl) return;
+    typing = true;
+    var pi = 0, chars = Array.from(PHRASES[0]), n = chars.length;
+    function step(mode) {
+      if (mode === 'hold') { setTimeout(function () { step('erase'); }, 1700); return; }
+      if (mode === 'erase') {
+        if (n > 0) { n--; typedEl.textContent = chars.slice(0, n).join(''); setTimeout(function () { step('erase'); }, 32); }
+        else { pi = (pi + 1) % PHRASES.length; chars = Array.from(PHRASES[pi]); setTimeout(function () { step('type'); }, 380); }
+        return;
+      }
+      if (n < chars.length) { n++; typedEl.textContent = chars.slice(0, n).join(''); setTimeout(function () { step('type'); }, 62 + Math.random() * 45); }
+      else step('hold');
+    }
+    step('hold');
   }
 
   function loop(ts) {

@@ -12,9 +12,9 @@
 
   function render() {
     var all = mine.map(function (r) { return Object.assign({ local: true }, r); }).concat(base);
-    list.innerHTML = all.map(function (r) {
+    list.innerHTML = all.map(function (r, ix) {
       var tag = r.sample ? '<span class="tag">نمونه</span>' : (r.local ? '<span class="tag">فقط روی این دستگاه</span>' : '');
-      return '<article class="glass rev"><div>' + stars(r.rating) + '</div><p>' + esc(r.text) + '</p><footer><span class="avatar">' +
+      return '<article class="glass rev rv" style="--i:' + (ix % 3) + '"><div>' + stars(r.rating) + '</div><p>' + esc(r.text) + '</p><footer><span class="avatar">' +
         esc((r.name || '؟').trim().charAt(0).toUpperCase()) + '</span>' + esc(r.name || 'کاربر') + tag + '</footer></article>';
     }).join('');
     var real = base.filter(function (r) { return !r.sample; }).concat(cfg.reviewsEndpoint ? mine : []);

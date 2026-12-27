@@ -67,11 +67,15 @@ ul{padding:0;list-style:none}
 .nav a.on{color:#fff}
 .nav a:active{transform:scale(.94)}
 
-/* scroll reveal */
-/* (uses the individual translate/scale properties so that js/roll3d.js can own `transform`) */
-.rv{opacity:0;translate:0 36px;scale:.96;transition:opacity .6s,translate .9s var(--sp),scale .9s var(--sp);transition-delay:calc(var(--i,0)*90ms)}
-.rv.in{opacity:1;translate:none;scale:none}
+/* scroll reveal: blocks and texts fade/slide/de-blur in as they enter the screen (js/ui.js adds .in) */
+.rv{
+  opacity:0;translate:var(--rx,0) 52px;scale:.94;filter:blur(7px);
+  transition:opacity .7s var(--ease),translate 1s var(--sp),scale 1s var(--sp),filter .7s var(--ease);
+  transition-delay:calc(var(--i,0)*90ms);
+}
+.rv.in{opacity:1;translate:none;scale:none;filter:none}
 .rv.done{transition:opacity .3s,translate .5s var(--sp),scale .5s var(--sp),box-shadow .3s,border-color .3s;transition-delay:0s}
+.rv-l{--rx:-46px}.rv-r{--rx:46px}
 
 /* icon tiles (animated icons live in sections.css) */
 .ico{
@@ -93,7 +97,7 @@ ul{padding:0;list-style:none}
 @media(max-width:760px){.nav a{padding:6px 11px;font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
-  .rv{opacity:1;translate:none;scale:none}
+  .rv{opacity:1;translate:none;scale:none;filter:none}
 }
 
 /* page layers above the floating background icons */

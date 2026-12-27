@@ -47,9 +47,11 @@
     var w = lerp(G.ring, G.FW, grow), h = lerp(G.ring, G.FH, grow);
     box.style.width = w + 'px'; box.style.height = h + 'px';
     box.style.borderRadius = lerp(G.ring / 2, 34, grow) + 'px';
-    /* CD slides to the top-right corner (start side, RTL) of the box */
+    /* CD slides to the top-right corner (start side, RTL) of the box and keeps spinning there */
     var x = grow * (G.FW / 2 - G.pad - G.D / 2), y = grow * (-(G.FH / 2) + G.pad + G.D / 2);
-    disc.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (1 + (1 - grow) * .08) + ')';
+    /* NB: `translate`/`scale` are separate CSS properties applied BEFORE the spinning `rotate`, so the CD spins on its own
+       centre while travelling. (A `transform: translate()` would be applied after the rotation and make the CD orbit.) */
+    disc.style.translate = x + 'px ' + y + 'px'; disc.style.scale = String(1 + (1 - grow) * .08);
     items.forEach(function (el, i) {
       var o = clamp((pt - i * .17) / .35);
       el.style.opacity = o; el.style.transform = 'translateY(' + ((1 - o) * 26) + 'px)';

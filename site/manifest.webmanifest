@@ -1,0 +1,14 @@
+{
+  "name": "ملوگلس | MeloGlass",
+  "short_name": "MeloGlass",
+  "description": "موزیک پلیر آفلاین اندروید با طراحی شیشه‌ای",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#07061a",
+  "theme_color": "#07061a",
+  "icons": [
+    { "src": "assets/img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
