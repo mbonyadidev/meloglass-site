@@ -124,26 +124,35 @@
   }
   function bez(a, b, c, t) { var u = 1 - t; return { x: u * u * a.x + 2 * u * t * b.x + t * t * c.x, y: u * u * a.y + 2 * u * t * b.y + t * t * c.y }; }
 
-  /* point of the pen on the wordmark for timeline position L */
+  /* point of the pen on the wordmark for timeline position L (follows the idle motion of the glyph it is writing) */
+  function onGlyph(gi, gx, gy, lift) {
+    var k = G.k, x = gx, y = gy;
+    if (curIdle > 0 && glyphs[gi]) {
+      var g = glyphs[gi], w = glyphIdle(gi, curIdle, curT), r = w.rot * Math.PI / 180, co = Math.cos(r), si = Math.sin(r), lx = gx - g.cx, ly = gy - g.cy;
+      x = g.cx + w.sc * (lx * co - ly * si); y = g.cy + w.dy + w.sc * (lx * si + ly * co);
+    }
+    return { x: G.tx + x * k, y: G.ty + curDy + y * k - (lift || 0) };
+  }
   function penAt(L) {
-    var k = G.k, i, sg, pt;
+    var i, sg, pt;
     L = clamp(L, 0, total);
     for (i = 0; i < segs.length; i++) {
       sg = segs[i];
       if (L < sg.a) { /* travelling between strokes */
         var pe = i > 0 ? segs[i - 1].e : sg.s, f = sg.gap ? (L - (sg.a - sg.gap)) / sg.gap : 1;
-        return { x: G.tx + lerp(pe.x, sg.s.x, f) * k, y: G.ty + lerp(pe.y, sg.s.y, f) * k - Math.sin(f * Math.PI) * G.Lh * .1 };
+        return onGlyph(sg.g, lerp(pe.x, sg.s.x, f), lerp(pe.y, sg.s.y, f), Math.sin(f * Math.PI) * G.Lh * .1);
       }
-      if (L <= sg.a + sg.len) { pt = sg.p.getPointAtLength(L - sg.a); return { x: G.tx + pt.x * k, y: G.ty + pt.y * k }; }
+      if (L <= sg.a + sg.len) { pt = sg.p.getPointAtLength(L - sg.a); return onGlyph(sg.g, pt.x, pt.y, 0); }
     }
-    var last = segs[segs.length - 1].e; return { x: G.tx + last.x * k, y: G.ty + last.y * k };
+    var ls = segs[segs.length - 1]; return onGlyph(ls.g, ls.e.x, ls.e.y, 0);
   }
 
   var el = 0, T0 = 0, visible = true, raf = 0, DONE = 10.6;
   var SPEED = 2.8, BURST_DELAY = 5;               /* story speed-up; seconds between "writing finished" and the burst */
   var WRITE_END = 10.4 / SPEED;                   /* loop second at which the pen is back on the bar (writing finished) */
   var BURST_AT = WRITE_END + BURST_DELAY, CYCLE = BURST_AT + .6;
-  var parts = [], burstOn = false, inkMoved = false, cycleIdx = 0, grpShift = false;
+  var IDLE_START = 6.0 / SPEED;                   /* the soft idle motion starts together with the writing of the name */
+  var parts = [], burstOn = false, inkMoved = false, cycleIdx = 0, grpShift = false, curIdle = 0, curT = 0, curDy = 0;
   var gradEl = document.getElementById('inkGrad'), typedEl = document.getElementById('typed');
 
   /* ---------- burst: particles + shock rings + scattered wordmark ---------- */
@@ -174,6 +183,10 @@
     glyphs.forEach(function (g) { g.paths.forEach(function (p) { p.removeAttribute('transform'); }); });
     grp.style.opacity = 1; inkMoved = false;
   }
+  /* idle wave of one glyph (shared by the ink and by the pen that writes it) */
+  function glyphIdle(gi, idle, t) {
+    return { dy: Math.sin(t * 1.5 - gi * .55) * 34 * idle, rot: Math.sin(t * 1.1 + gi * .8) * 1.4 * idle, sc: 1 + Math.sin(t * 1.9 - gi * .6) * .012 * idle };
+  }
   /* wordmark: soft wave while idle, scattering while bursting */
   function applyInk(bu, idle, t) {
     if (bu <= 0 && idle <= .001) { if (inkMoved) resetInk(); return; }
@@ -181,11 +194,7 @@
     var be = bu > 0 ? eo(bu) : 0;
     glyphs.forEach(function (g, gi) {
       var dx = 0, dy = 0, rot = 0, sc = 1;
-      if (idle > 0) {
-        dy = Math.sin(t * 1.5 - gi * .55) * 34 * idle;
-        rot = Math.sin(t * 1.1 + gi * .8) * 1.4 * idle;
-        sc = 1 + Math.sin(t * 1.9 - gi * .6) * .012 * idle;
-      }
+      if (idle > 0) { var gw = glyphIdle(gi, idle, t); dy = gw.dy; rot = gw.rot; sc = gw.sc; }
       if (be > 0) {
         dx += ((g.cx - g.mx) * .7 + g.rx * 900) * be; dy += ((g.cy - g.my) * .6 + g.ry * 1000) * be;
         rot += g.rr * 80 * be; sc *= 1 - .5 * be;
@@ -200,8 +209,9 @@
     var cc = RM ? 0 : el % CYCLE;                                  /* seconds inside the current loop */
     var e = RM ? DONE : Math.min(cc * SPEED, DONE);               /* story time (the original 10.6 s timeline) */
     var bu = RM ? 0 : clamp((cc - BURST_AT) / (CYCLE - BURST_AT)); /* burst progress 0..1 */
-    var idle = RM ? 0 : sm(clamp((cc - WRITE_END) / 1.2)) * (1 - sm(clamp(bu * 1.6)));   /* soft idle motion once the name is written */
+    var idle = RM ? 0 : sm(clamp((cc - IDLE_START) / .8)) * (1 - sm(clamp(bu * 1.6)));   /* soft idle motion, from the moment the name starts to be written */
     var dyB = Math.sin(t * 1.15) * G.Lh * .045 * idle;                                  /* whole lockup floats gently */
+    curIdle = idle; curT = t; curDy = dyB;
     if (bu > 0 && !burstOn) { burstOn = true; spawnBurst(); }
     else if (bu <= 0 && burstOn) { burstOn = false; parts = []; }
     ctx.clearRect(0, 0, W, H);

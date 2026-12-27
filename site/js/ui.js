@@ -10,12 +10,32 @@
     var nr = nav.getBoundingClientRect(), ar = a.getBoundingClientRect();
     ind.style.width = ar.width + 'px'; ind.style.transform = 'translateX(' + (ar.left - nr.left) + 'px)';
   }
-  function act(id) { links.forEach(function (a) { a.classList.toggle('on', (a.getAttribute('data-sec') || a.getAttribute('href').slice(1)) === id); }); setInd(nav.querySelector('a.on')); }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) act(e.target.id); }); }, { rootMargin: '-45% 0px -50% 0px' });
-    ['home', 'about', 'features', 'reviews', 'download'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  function act(id) {
+    var on = null;
+    links.forEach(function (a) { var m = (a.getAttribute('data-sec') || a.getAttribute('href').slice(1)) === id; a.classList.toggle('on', m); if (m) on = a; });
+    setInd(on);
   }
-  links.forEach(function (a) { a.addEventListener('click', function () { act(a.getAttribute('data-sec') || a.getAttribute('href').slice(1)); }); });
+  /* While a nav click is scrolling the page (smooth scroll passes over the sections in between) the scroll-spy is paused,
+     so the glass indicator goes straight to the clicked tab instead of stopping at every section on the way. */
+  var SECS = ['home', 'about', 'features', 'reviews', 'download'], spyLock = false, spyTimer = 0;
+  function currentSection() {
+    var y = innerHeight * .45, hit = SECS[0], i, el, r;
+    for (i = 0; i < SECS.length; i++) { el = document.getElementById(SECS[i]); if (!el) continue; r = el.getBoundingClientRect(); if (r.top <= y) hit = SECS[i]; }
+    return hit;
+  }
+  function armSpy(ms) {
+    clearTimeout(spyTimer);
+    spyTimer = setTimeout(function () { spyLock = false; act(currentSection()); }, ms);
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (spyLock) return; es.forEach(function (e) { if (e.isIntersecting) act(e.target.id); }); }, { rootMargin: '-45% 0px -50% 0px' });
+    SECS.forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function () { spyLock = true; act(a.getAttribute('data-sec') || a.getAttribute('href').slice(1)); armSpy(900); });
+  });
+  addEventListener('scroll', function () { if (spyLock) armSpy(160); }, { passive: true });
+  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { if (spyLock) { spyLock = false; clearTimeout(spyTimer); } }, { passive: true }); });
   addEventListener('resize', function () { setInd(nav.querySelector('a.on')); });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setInd(nav.querySelector('a.on')); });
 

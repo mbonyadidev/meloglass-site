@@ -17,6 +17,7 @@
 ## ساختار پروژه
 
 ```
+worker/   Cloudflare Worker نظرات (منتشر نمی‌شه)
 site/
 ├─ index.html  robots.txt  sitemap.xml  manifest.webmanifest
 ├─ css/      fonts.css  base.css  hero.css  sections.css  footer.css
@@ -43,13 +44,27 @@ python3 -m http.server 8080
 ## تنظیمات
 
 - لینک‌های دانلود: `site/js/config.js`
-- نظرات کاربران: `site/js/reviews-data.js` (موارد `sample:true` با برچسب «نمونه» نمایش داده می‌شن؛ با نظرات واقعی جایگزینشون کن)
+- نظرات کاربران: از Worker خونده می‌شه (`reviewsEndpoint` و `turnstileSiteKey` در `config.js`). `site/js/reviews-data.js` فقط نظرهای نمونه/دستی داره؛ موارد `sample:true` با برچسب «نمونه» نمایش داده می‌شن و بعد از رسیدن اولین نظر واقعی پنهان می‌شن
 
-> فایل‌های `.apk` و `.zip` در `.gitignore` هستن. پیشنهاد می‌شه APK رو از بخش **Releases** گیت‌هاب منتشر کنی و لینکش رو توی `config.js` بذاری.
+### فایل دانلود (APK)
+
+فایل APK رو توی پوشهٔ `site/downloads/` بذار (جدا از `css`، `js` و `assets`) و مسیرش رو توی `config.js` بنویس:
+
+```js
+directDownload: "downloads/MeloGlass-1.0.0.1.apk"
+```
+
+- اسم فایل بدون فاصله و با شمارهٔ نسخه باشه تا کش مرورگر و CDN مشکل نسازن.
+- `*.apk` در `.gitignore` هست تا فایل حجیم وارد تاریخچهٔ گیت نشه. اگه سایت رو روی هاست خودت می‌ذاری، APK رو مستقیم همون‌جا آپلود کن.
+- اگه می‌خوای APK هم روی گیت‌هاب باشه، بهترین راه **Releases** هست؛ لینک فایل رو (مثلاً `https://github.com/USER/REPO/releases/download/v1.0.0.1/MeloGlass.apk`) توی `directDownload` یا `mirrors` بذار.
 
 ## سئو
 
 جزئیات و کلمات کلیدی در [SEO.md](SEO.md). قبل از انتشار آدرس سایت رو با `python3 scripts/set-site-url.py <آدرس>` جایگزین کن.
+
+## نظرات کاربران و امنیت
+
+نظرها از طریق یک Cloudflare Worker به ربات تو می‌رسن و فقط بعد از تایید خودت روی سایت میان. راه‌اندازی کامل، تنظیمات Cloudflare و لایه‌های امنیتی در [DEPLOY.md](DEPLOY.md). کد Worker در پوشهٔ `worker/` هست (فقط پوشهٔ `site/` منتشر می‌شه).
 
 ## انتشار روی GitHub Pages
 

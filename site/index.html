@@ -11,6 +11,8 @@
 <meta name="application-name" content="MeloGlass">
 <meta name="theme-color" content="#07061a">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.meloglass.ir https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://meloglass.ir/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -205,6 +207,8 @@
 <input type="text" id="revName" maxlength="40" placeholder="نام شما" autocomplete="name" aria-label="نام شما">
 <div class="star-pick" id="starPick" role="radiogroup" aria-label="امتیاز"><button type="button" role="radio" aria-checked="false" aria-label="1 ستاره" data-v="1"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="2 ستاره" data-v="2"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="3 ستاره" data-v="3"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="4 ستاره" data-v="4"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="5 ستاره" data-v="5"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button></div>
 <textarea id="revText" maxlength="400" placeholder="نظرت دربارهٔ ملوگلس..." aria-label="متن نظر"></textarea>
+<div class="hp" aria-hidden="true"><label>وب‌سایت<input type="text" id="revWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="revTs"></div>
 <button class="btn" type="submit">ثبت نظر</button>
 <div class="rev-msg" id="revMsg" role="status"></div>
 </form></div>

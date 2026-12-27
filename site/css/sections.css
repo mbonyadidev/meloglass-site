@@ -97,14 +97,16 @@
 .f-tab:hover{color:#fff}
 .f-tab.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border-color:rgba(255,255,255,.28);box-shadow:0 0 22px rgba(153,113,255,.45)}
 .f-tab.on .ico{opacity:1}
-.f-viewport{overflow:hidden;overflow:clip;padding:14px 14px 44px;margin:-14px -14px -44px;touch-action:pan-y;transition:height .55s var(--ease)}
-.f-track{display:flex;align-items:flex-start;direction:rtl;transition:transform .75s var(--ease);will-change:transform}
+.f-viewport{overflow:hidden;overflow:clip;padding:14px 14px 44px;margin:-14px -14px -44px;touch-action:pan-y;transition:height .35s var(--ease);contain:layout style}
+.f-track{display:flex;align-items:flex-start;direction:rtl;transition:transform .6s var(--ease);will-change:transform;backface-visibility:hidden}
 .f-card{
   position:relative;flex:0 0 100%;min-width:0;overflow:hidden;padding:30px 32px 26px;
   display:grid;grid-template-columns:minmax(190px,.5fr) 1.5fr;gap:10px 34px;align-items:start;
-  opacity:0;scale:.96;transition:opacity .5s,scale .7s var(--ease);
+  opacity:0;transition:opacity .4s;contain:layout paint style;
+  /* no backdrop blur here: blurring the page behind seven sliding cards is what made the slide feel heavy */
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(32,28,78,.82),rgba(16,14,46,.82));
 }
-.f-card.on{opacity:1;scale:1}
+.f-card.on{opacity:1}
 .f-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(153,113,255,.25),transparent 70%)}
 .f-card:hover::before{opacity:1}
 .f-head{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
@@ -147,6 +149,8 @@
 .rev-form{display:grid;gap:12px;margin-top:20px;text-align:start}
 .rev-form input,.rev-form textarea{width:100%;padding:11px 16px;border-radius:16px;border:1px solid var(--gb);background:rgba(255,255,255,.06);color:var(--t);font:inherit;font-size:.93rem;line-height:1.7}
 .rev-form textarea{min-height:96px;resize:vertical}
+.rev-form .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+#revTs{display:flex;justify-content:center;min-height:0}
 .rev-form input::placeholder,.rev-form textarea::placeholder{color:var(--m)}
 .star-pick{display:flex;gap:4px;direction:ltr;justify-content:center}
 .star-pick button{background:none;border:0;padding:2px;cursor:pointer;transition:transform .4s var(--sp)}

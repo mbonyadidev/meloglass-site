@@ -42,10 +42,16 @@ tmp/
 temp/
 
 # ---- Archives & large binaries ----
-# Don't commit packages or installers. Publish the APK from GitHub Releases
-# and put its URL in site/js/config.js instead.
+# Don't commit packages or installers. Put the APK in site/downloads/ on your own host,
+# or publish it from GitHub Releases and put that URL in site/js/config.js.
+# (To deploy the APK with GitHub Pages instead, add the line:  !site/downloads/*.apk )
 *.zip
 *.rar
 *.7z
 *.apk
 *.aab
+
+# ---- Cloudflare Worker (secrets must never be committed) ----
+.dev.vars
+.wrangler/
+worker/node_modules/

@@ -1,0 +1,18 @@
+name = "meloglass-reviews"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# The API lives on its own sub-domain of your Cloudflare zone.
+routes = [{ pattern = "api.meloglass.ir", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "REVIEWS"
+id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"      # wrangler kv namespace create REVIEWS
+
+[vars]
+ALLOWED_ORIGINS = "https://meloglass.ir,https://www.meloglass.ir"
+# Telegram bot: https://api.telegram.org      Bale bot: https://tapi.bale.ai
+BOT_API = "https://api.telegram.org"
+
+# Secrets are NOT stored here. Set them with `wrangler secret put <NAME>`:
+#   BOT_TOKEN, OWNER_ID, WEBHOOK_SECRET, TURNSTILE_SECRET, IP_SALT
