@@ -11,10 +11,10 @@
 .foot ul{display:grid;gap:4px}
 .foot li,.foot a{color:var(--m);font-size:.92rem}
 .foot a{transition:color .3s,padding .4s var(--sp)}
-.foot ul a:hover{color:#fff;padding-inline-start:6px}
+.foot ul a:hover{color:var(--on);padding-inline-start:6px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .brand img{width:46px;height:46px;border-radius:14px;box-shadow:0 6px 22px rgba(153,113,255,.4)}
-.brand b{font-size:1.5rem;font-weight:400;background:linear-gradient(90deg,#c4b5fd,#93c5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand b{font-size:1.5rem;font-weight:400;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
 .foot-about{color:var(--m);font-size:.92rem;max-width:34ch}
 .foot-bottom{max-width:1120px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--gb);display:flex;justify-content:center;color:var(--m);font-size:.88rem}
 .copy{display:flex;align-items:center;gap:8px}
@@ -39,3 +39,5 @@
 .dev:hover .dev-text,.dev:focus-visible .dev-text{max-width:240px;opacity:1;transform:none;margin-left:12px}
 @media(max-width:860px){.foot-in{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.foot-in{grid-template-columns:1fr}.foot{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
+
+html[dir="ltr"] .dev-text{direction:ltr}

@@ -287,21 +287,25 @@
   }
 
   /* tagline: "موزیک پلیر اندروید با" is fixed, the rest types / erases through other features */
-  var PHRASES = ['طراحی شیشه‌ای', 'جست‌وجوی هوشمند فارسی و فینگلیش', 'اکولایزر ۵ باند و استودیو صدا', 'ویژوالایزر هم‌رنگ تم',
-    'حالت DJ و اتصال دو آهنگ', 'اتاق آهنگ برای گوش دادن با دوستان', 'حالت رانندگی با دکمه‌های بزرگ', 'بدون نیاز به ثبت‌نام'];
-  var typing = false;
+  var I18N = window.MELO_I18N;
+  var PHRASES = function () { return I18N ? I18N.phrases() : ['طراحی شیشه‌ای']; };   /* Persian or English list, see js/i18n.js */
+  var typing = false, tpi = 0, tchars = [], tn = 0;
+  if (typedEl) { tchars = Array.from(PHRASES()[0]); tn = tchars.length; typedEl.textContent = tchars.join(''); }
+  window.addEventListener('melo:lang', function () {      /* language switched: show the same phrase in the new language */
+    tchars = Array.from(PHRASES()[tpi % PHRASES().length]); tn = tchars.length;
+    if (typedEl) typedEl.textContent = tchars.join('');
+  });
   function startTyper() {
     if (typing || RM || !typedEl) return;
     typing = true;
-    var pi = 0, chars = Array.from(PHRASES[0]), n = chars.length;
     function step(mode) {
       if (mode === 'hold') { setTimeout(function () { step('erase'); }, 1700); return; }
       if (mode === 'erase') {
-        if (n > 0) { n--; typedEl.textContent = chars.slice(0, n).join(''); setTimeout(function () { step('erase'); }, 32); }
-        else { pi = (pi + 1) % PHRASES.length; chars = Array.from(PHRASES[pi]); setTimeout(function () { step('type'); }, 380); }
+        if (tn > 0) { tn--; typedEl.textContent = tchars.slice(0, tn).join(''); setTimeout(function () { step('erase'); }, 32); }
+        else { tpi = (tpi + 1) % PHRASES().length; tchars = Array.from(PHRASES()[tpi]); setTimeout(function () { step('type'); }, 380); }
         return;
       }
-      if (n < chars.length) { n++; typedEl.textContent = chars.slice(0, n).join(''); setTimeout(function () { step('type'); }, 62 + Math.random() * 45); }
+      if (tn < tchars.length) { tn++; typedEl.textContent = tchars.slice(0, tn).join(''); setTimeout(function () { step('type'); }, 62 + Math.random() * 45); }
       else step('hold');
     }
     step('hold');

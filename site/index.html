@@ -10,9 +10,10 @@
 <meta name="author" content="MeloGlass">
 <meta name="application-name" content="MeloGlass">
 <meta name="theme-color" content="#07061a">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.meloglass.ir https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/prefs.js"></script>
 <link rel="canonical" href="https://meloglass.ir/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -149,6 +150,11 @@
 <div class="nav-wrap"><nav class="nav glass" id="nav" aria-label="منوی اصلی"><span class="ind" id="ind"></span>
 <a href="#home" class="on">خانه</a><a href="#about-open" data-sec="about">معرفی</a><a href="#features">ویژگی‌ها</a><a href="#reviews">نظرات</a><a href="#download">دانلود</a></nav></div>
 
+<div class="ctl" id="ctl">
+<span class="ctl-item"><button type="button" class="ctl-btn glass" id="langBtn" aria-label="تغییر زبان به انگلیسی" title="تغییر زبان به انگلیسی"><span class="lg" aria-hidden="true"><b class="lg-en">EN</b><b class="lg-fa">فا</b></span></button><i class="bub b1" aria-hidden="true"></i><i class="bub b2" aria-hidden="true"></i></span>
+<span class="ctl-item"><button type="button" class="ctl-btn glass" id="themeBtn" aria-label="تغییر حالت روز و شب" title="تغییر حالت روز و شب" aria-pressed="true"><svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="moonMask"><rect x="-8" y="-8" width="40" height="40" fill="#fff"/><circle class="mm" cx="17" cy="7" r="7" fill="#000"/></mask></defs><circle class="core" cx="12" cy="12" r="9" fill="currentColor" mask="url(#moonMask)"/><g class="rays"><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(0 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(45 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(90 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(135 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(180 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(225 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(270 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(315 12 12)"/></g></svg></button><i class="bub b1" aria-hidden="true"></i><i class="bub b2" aria-hidden="true"></i></span>
+</div>
+
 <!-- ============ HERO ============ -->
 <header id="home" class="hero">
 <div class="stage">
@@ -261,6 +267,7 @@
 <a class="dev glass" href="https://thebonyadi.ir" target="_blank" rel="noopener" aria-label="توسعه‌دهنده و برنامه‌نویس"><span class="dev-code" aria-hidden="true"><i class="lt">&lt;</i><i class="sl">/</i><i class="gt">&gt;</i></span><span class="dev-text">توسعه‌دهنده و برنامه‌نویس</span></a>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="js/config.js"></script>
 <script src="js/logo-text.js"></script>
 <script src="js/reviews-data.js"></script>
@@ -271,5 +278,6 @@
 <script src="js/reviews.js"></script>
 <script src="js/features.js"></script>
 <script src="js/foot-eq.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>

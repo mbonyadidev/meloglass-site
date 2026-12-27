@@ -37,6 +37,7 @@
   addEventListener('scroll', function () { if (spyLock) armSpy(160); }, { passive: true });
   ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { if (spyLock) { spyLock = false; clearTimeout(spyTimer); } }, { passive: true }); });
   addEventListener('resize', function () { setInd(nav.querySelector('a.on')); });
+  addEventListener('melo:lang', function () { setInd(nav.querySelector('a.on')); requestAnimationFrame(function () { setInd(nav.querySelector('a.on')); }); setYear(); });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setInd(nav.querySelector('a.on')); });
 
   /* reveal on scroll (texts and boxes, also reviews that are added later) */
@@ -70,14 +71,23 @@
 
   /* download links from config */
   var cfg = window.MELO_CONFIG || {}, main = $('#dlDirect');
+  var I18N = window.MELO_I18N;
   if (cfg.directDownload && main) { main.href = cfg.directDownload; main.removeAttribute('aria-disabled'); main.textContent = 'دانلود APK'; main.setAttribute('download', ''); }
   $$('[data-mirror]').forEach(function (el) {
     var url = (cfg.mirrors || [])[+el.getAttribute('data-mirror')];
     if (!url) return;
-    var a = document.createElement('a'); a.className = el.className; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = el.innerHTML;
+    var a = document.createElement('a'); a.className = el.className; a.href = url; a.target = '_blank'; a.rel = 'noopener'; while (el.firstChild) a.appendChild(el.firstChild);   /* move (not copy) the nodes so the translator keeps tracking them */
     a.querySelector('small').textContent = 'باز کردن لینک'; el.parentNode.replaceChild(a, el);
   });
 
-  /* current Persian year */
-  try { var y = $('#year'); if (y) y.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric' }).format(new Date()); } catch (e) {}
+  if (I18N) I18N.refresh();     /* translate the labels created above */
+
+  /* current year: Persian calendar in Persian, Gregorian in English */
+  function setYear() {
+    try {
+      var y = $('#year'); if (!y) return;
+      y.textContent = I18N && I18N.lang === 'en' ? String(new Date().getFullYear()) : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric' }).format(new Date());
+    } catch (e) {}
+  }
+  setYear();
 })();

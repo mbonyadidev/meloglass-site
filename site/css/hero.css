@@ -16,7 +16,7 @@
 
 /* tagline with typing effect */
 .hero-cta .tagline{text-wrap:balance}
-.typed{background:linear-gradient(90deg,#c4b5fd,#93c5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
+.typed{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
 .caret{display:inline-block;width:2px;height:1.15em;margin-inline-start:5px;vertical-align:-.2em;border-radius:2px;background:linear-gradient(180deg,var(--b),var(--k));animation:caret-blink 1s steps(2,start) infinite}
 @keyframes caret-blink{to{visibility:hidden}}
 @media(max-width:700px){.hero-cta .tagline{min-height:3.9em}}

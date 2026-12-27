@@ -77,3 +77,8 @@ directDownload: "downloads/MeloGlass-1.0.0.1.apk"
 کد وب‌سایت با مجوز [MIT](LICENSE) منتشر شده. فونت‌ها (IRANSans، Quicksand، Pacifico) و نام و لوگوی ملوگلس مجوز و حقوق خودشون رو دارن و مشمول مجوز MIT نیستن.
 
 توسعه‌دهنده: [thebonyadi.ir](https://thebonyadi.ir)
+
+## Dark / light mode and language (EN / فارسی)
+
+- **Theme**: `site/js/prefs.js` (runs in `<head>`) + `site/js/theme.js`. Starts from the visitor's system setting, follows it until the visitor taps the sun/moon button, then remembers the choice (`localStorage: meloglass_theme`). All colours are CSS variables at the top of `site/css/base.css` (`:root` = dark, `html[data-theme="light"]` = light).
+- **Language**: the HTML stays Persian (SEO). `site/js/i18n.js` holds a `"persian text": "English text"` dictionary; edit or add pairs there. Default language is Persian (`site/js/prefs.js`), the choice is remembered (`meloglass_lang`). Sample reviews have `name_en` / `text_en` in `site/js/reviews-data.js`.

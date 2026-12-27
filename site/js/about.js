@@ -48,7 +48,7 @@
     box.style.width = w + 'px'; box.style.height = h + 'px';
     box.style.borderRadius = lerp(G.ring / 2, 34, grow) + 'px';
     /* CD slides to the top-right corner (start side, RTL) of the box and keeps spinning there */
-    var x = grow * (G.FW / 2 - G.pad - G.D / 2), y = grow * (-(G.FH / 2) + G.pad + G.D / 2);
+    var x = (document.documentElement.dir === 'ltr' ? -1 : 1) * grow * (G.FW / 2 - G.pad - G.D / 2), y = grow * (-(G.FH / 2) + G.pad + G.D / 2);
     /* NB: `translate`/`scale` are separate CSS properties applied BEFORE the spinning `rotate`, so the CD spins on its own
        centre while travelling. (A `transform: translate()` would be applied after the rotation and make the CD orbit.) */
     disc.style.translate = x + 'px ' + y + 'px'; disc.style.scale = String(1 + (1 - grow) * .08);
@@ -84,6 +84,7 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: '50px' }).observe(scene);
   else visible = true;
   addEventListener('resize', function () { layout(); sizeViz(); });
+  addEventListener('melo:lang', function () { layout(); sizeViz(); });      /* texts change length */
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
     layout(); sizeViz(); requestAnimationFrame(loop);
   });

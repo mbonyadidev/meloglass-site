@@ -5,6 +5,7 @@
   if (!tabsEl || !view || !track) return;
   var cards = [].slice.call(track.querySelectorAll('.f-card')), tabs = [], cur = 0, hideT = 0;
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var S = function () { return document.documentElement.dir === 'ltr' ? -1 : 1; };   /* RTL: later cards sit on the left, so the strip moves right (+); LTR is mirrored */
   var W = function () { return view.clientWidth - parseFloat(getComputedStyle(view).paddingLeft) - parseFloat(getComputedStyle(view).paddingRight); };
 
   /* build the tabs from the cards (icon + short title) */
@@ -13,7 +14,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'f-tab'; b.id = 'tab-' + card.id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', card.id);
     if (ico) { var c = ico.cloneNode(true); c.classList.remove('sm'); c.classList.add('xs'); c.setAttribute('aria-hidden', 'true'); b.appendChild(c); }
-    var span = document.createElement('span'); span.textContent = h3 && h3.firstChild ? h3.firstChild.textContent.trim() : ('' + (i + 1)); b.appendChild(span);
+    var span = document.createElement('span'); span.textContent = h3 && h3.firstChild ? h3.firstChild.textContent.trim() : ('' + (i + 1)); b.appendChild(span); b._lbl = span;
     b.addEventListener('click', function () { go(i, true); });
     tabsEl.appendChild(b); tabs.push(b);
     card.setAttribute('aria-labelledby', b.id);
@@ -25,7 +26,7 @@
   }
   function place(extra, instant) {
     track.style.transition = instant ? 'none' : '';
-    track.style.transform = 'translate3d(' + (cur * W() + (extra || 0)) + 'px,0,0)';   /* RTL: later cards sit on the left, so the strip moves right */
+    track.style.transform = 'translate3d(' + (S() * cur * W() + (extra || 0)) + 'px,0,0)';
   }
   /* Only the current card and the one it replaces are painted (the others are visibility:hidden), so a slide over
      many cards never paints more than two of them. */
@@ -57,9 +58,9 @@
     if (keepTab) t.focus({ preventScroll: true });
   }
 
-  /* keyboard: in RTL the first tab is on the right, so ArrowLeft = next */
+  /* keyboard: in RTL the first tab is on the right, so ArrowLeft = next (mirrored in LTR) */
   tabsEl.addEventListener('keydown', function (e) {
-    var d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
+    var d = (e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0) * S();
     if (e.key === 'Home') { e.preventDefault(); go(0, true); } else if (e.key === 'End') { e.preventDefault(); go(cards.length - 1, true); }
     else if (d) { e.preventDefault(); go(cur + d, true); }
   });
@@ -77,13 +78,13 @@
     if (lock !== 'x') return;
     if (!drag.shown) { drag.shown = true; showOnly([cur - 1, cur, cur + 1]); }
     dx = mx;
-    if ((cur === 0 && dx < 0) || (cur === cards.length - 1 && dx > 0)) dx *= .3;      /* rubber band at the ends */
+    if ((cur === 0 && dx * S() < 0) || (cur === cards.length - 1 && dx * S() > 0)) dx *= .3;      /* rubber band at the ends */
     place(dx, true);
   });
   function end() {
     if (!drag) return; drag = false; settle();
     var th = Math.min(90, W() * .18);
-    if (lock === 'x' && Math.abs(dx) > th) go(cur + (dx > 0 ? 1 : -1)); else { place(0, false); settle(); }
+    if (lock === 'x' && Math.abs(dx) > th) go(cur + (dx * S() > 0 ? 1 : -1)); else { place(0, false); settle(); }
     dx = 0; lock = '';
   }
   view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
@@ -102,6 +103,11 @@
   });
 
   addEventListener('resize', function () { place(0, true); fit(); });
+  /* language switch: re-label the tabs from the (already translated) card titles, flip the strip direction */
+  addEventListener('melo:lang', function () {
+    tabs.forEach(function (b, i) { var h3 = cards[i].querySelector('h3'); if (b._lbl && h3 && h3.firstChild) b._lbl.textContent = h3.firstChild.textContent.trim(); });
+    place(0, true); fit();
+  });
   if ('ResizeObserver' in window) { var ro = new ResizeObserver(function () { fit(); }); cards.forEach(function (c) { ro.observe(c); }); }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { place(0, true); fit(); });
   showOnly([0]); go(0);
