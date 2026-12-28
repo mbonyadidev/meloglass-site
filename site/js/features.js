@@ -37,6 +37,7 @@
     clearTimeout(hideT);
     hideT = setTimeout(function () { showOnly([cur]); }, 850);
   }
+  function wrap(i) { return (i + cards.length) % cards.length; }      /* last card -> first card and back */
   function go(i, keepTab) {
     var prev = cur;
     cur = Math.max(0, Math.min(cards.length - 1, i));
@@ -62,7 +63,7 @@
   tabsEl.addEventListener('keydown', function (e) {
     var d = (e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0) * S();
     if (e.key === 'Home') { e.preventDefault(); go(0, true); } else if (e.key === 'End') { e.preventDefault(); go(cards.length - 1, true); }
-    else if (d) { e.preventDefault(); go(cur + d, true); }
+    else if (d) { e.preventDefault(); go(wrap(cur + d), true); }
   });
 
   /* swipe (touch / pen): dragging the strip to the right shows the next card */
@@ -76,15 +77,14 @@
     var mx = e.clientX - sx, my = e.clientY - sy;
     if (!lock) { if (Math.abs(mx) > 8 || Math.abs(my) > 8) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; else return; }
     if (lock !== 'x') return;
-    if (!drag.shown) { drag.shown = true; showOnly([cur - 1, cur, cur + 1]); }
+    if (!drag.shown) { drag.shown = true; showOnly([wrap(cur - 1), cur, wrap(cur + 1)]); }
     dx = mx;
-    if ((cur === 0 && dx * S() < 0) || (cur === cards.length - 1 && dx * S() > 0)) dx *= .3;      /* rubber band at the ends */
     place(dx, true);
   });
   function end() {
     if (!drag) return; drag = false; settle();
     var th = Math.min(90, W() * .18);
-    if (lock === 'x' && Math.abs(dx) > th) go(cur + (dx * S() > 0 ? 1 : -1)); else { place(0, false); settle(); }
+    if (lock === 'x' && Math.abs(dx) > th) go(wrap(cur + (dx * S() > 0 ? 1 : -1))); else { place(0, false); settle(); }
     dx = 0; lock = '';
   }
   view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);

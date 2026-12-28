@@ -26,14 +26,64 @@
       .catch(function () {});
   }
 
+  /* ---- layout: auto-scrolling strip on phones, pages of 4 (animated) on desktop ---- */
+  var pager = document.getElementById('revPager'), mq = matchMedia('(max-width: 820px)'), RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  var PER = 4, page = 0, allRev = [], anim = null;
+  function card(r) {
+    var tag = r.sample ? '<span class="tag">' + esc(t('نمونه')) + '</span>' : (r.local ? '<span class="tag">' + esc(t('فقط روی این دستگاه')) + '</span>' : '');
+    var nm = (EN() && r.name_en) || r.name, tx = (EN() && r.text_en) || r.text;
+    return '<article class="glass rev"><div>' + stars(r.rating) + '</div><p>' + esc(tx) + '</p><footer><span class="avatar">' +
+      esc((nm || (EN() ? '?' : '؟')).trim().charAt(0).toUpperCase()) + '</span>' + esc(nm || t('کاربر')) + tag + '</footer></article>';
+  }
+  function pagesCount() { return Math.max(1, Math.ceil(allRev.length / PER)); }
+  function draw() {
+    if (anim) { anim.cancel(); anim = null; }
+    if (mq.matches) {                                           /* phone: endless strip */
+      pager.hidden = true; list.className = 'rev-list marquee';
+      var cards = allRev.map(card), per = Math.max(1, Math.ceil(2400 / (Math.max(1, cards.length) * 316)));
+      var group = ''; for (var i = 0; i < per; i++) group += cards.join('');
+      var secs = Math.max(24, Math.round(Math.max(1, cards.length) * per * 316 / 42));
+      list.innerHTML = '<div class="rev-track" style="--dur:' + secs + 's">' + group + group.replace(/<article /g, '<article aria-hidden="true" ') + '</div>';
+      return;
+    }
+    list.className = 'rev-list';
+    page = Math.min(page, pagesCount() - 1);
+    list.innerHTML = allRev.slice(page * PER, page * PER + PER).map(card).join('');
+    drawPager();
+  }
+  function drawPager() {
+    var n = pagesCount(); pager.hidden = n < 2; if (n < 2) { pager.innerHTML = ''; return; }
+    var chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', nums = [], out = '';
+    for (var p = 0; p < n; p++) if (n <= 7 || p === 0 || p === n - 1 || Math.abs(p - page) <= 1) nums.push(p);
+    out += '<button type="button" class="pg pg-arrow" data-go="' + (page - 1) + '" aria-label="' + esc(t('صفحهٔ قبل')) + '"' + (page === 0 ? ' disabled' : '') + '>' + chev + '</button>';
+    nums.forEach(function (p, i) {
+      if (i && p - nums[i - 1] > 1) out += '<span class="pg-gap" aria-hidden="true">…</span>';
+      out += '<button type="button" class="pg' + (p === page ? ' on' : '') + '" data-go="' + p + '"' + (p === page ? ' aria-current="page"' : '') + '>' + fa(p + 1) + '</button>';
+    });
+    out += '<button type="button" class="pg pg-arrow pg-next" data-go="' + (page + 1) + '" aria-label="' + esc(t('صفحهٔ بعد')) + '"' + (page === n - 1 ? ' disabled' : '') + '>' + chev + '</button>';
+    pager.innerHTML = out;
+  }
+  function goPage(p) {
+    var n = pagesCount(); if (p < 0 || p >= n || p === page) return;
+    var dir = p > page ? 1 : -1; page = p; drawPager();
+    var html = allRev.slice(page * PER, page * PER + PER).map(card).join('');
+    if (RMQ.matches || !list.animate) { list.innerHTML = html; return; }
+    if (anim) { anim.cancel(); anim = null; }
+    var s = (document.documentElement.dir === 'ltr' ? 1 : -1) * dir, mine = page;
+    anim = list.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateX(' + (-s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    anim.onfinish = function () {
+      list.innerHTML = html;
+      anim = list.animate([{ opacity: 0, transform: 'translateX(' + (s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 520, easing: 'cubic-bezier(.22,1.2,.4,1)' });
+      anim.onfinish = function () { anim = null; };
+    };
+  }
+  pager.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b && !b.disabled) goPage(parseInt(b.getAttribute('data-go'), 10)); });
+  (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () { draw(); });
+
   function render() {
     var all = mine.map(function (r) { return Object.assign({ local: true }, r); }).concat(remote, base.filter(function (r) { return !(remote.length && r.sample); }));
-    list.innerHTML = all.map(function (r, ix) {
-      var tag = r.sample ? '<span class="tag">' + esc(t('نمونه')) + '</span>' : (r.local ? '<span class="tag">' + esc(t('فقط روی این دستگاه')) + '</span>' : '');
-      var nm = (EN() && r.name_en) || r.name, tx = (EN() && r.text_en) || r.text;
-      return '<article class="glass rev rv" style="--i:' + (ix % 3) + '"><div>' + stars(r.rating) + '</div><p>' + esc(tx) + '</p><footer><span class="avatar">' +
-        esc((nm || (EN() ? '?' : '؟')).trim().charAt(0).toUpperCase()) + '</span>' + esc(nm || t('کاربر')) + tag + '</footer></article>';
-    }).join('');
+    allRev = all;
+    draw();
     var real = base.filter(function (r) { return !r.sample; }).concat(remote);
     var avg = real.length ? real.reduce(function (a, r) { return a + r.rating; }, 0) / real.length : 0;
     document.getElementById('revAvg').textContent = real.length ? fa(avg.toFixed(1)) : '—';
