@@ -37,7 +37,7 @@
   }
   function pagesCount() { return Math.max(1, Math.ceil(allRev.length / PER)); }
   function draw() {
-    if (anim) { anim.cancel(); anim = null; }
+    clearAnims();
     if (mq.matches) {                                           /* phone: endless strip */
       pager.hidden = true; list.className = 'rev-list marquee';
       var cards = allRev.map(card), per = Math.max(1, Math.ceil(2400 / (Math.max(1, cards.length) * 316)));
@@ -51,9 +51,27 @@
     list.innerHTML = allRev.slice(page * PER, page * PER + PER).map(card).join('');
     drawPager();
   }
+  var lastInd = null;                                            /* where the liquid indicator was, so it can glide to the new page */
+  function clearAnims() {                                        /* the "out" animation uses fill:forwards (opacity 0): it MUST be cancelled or the list stays invisible */
+    anim = null;
+    if (list.getAnimations) list.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} });
+  }
+  function placeInd(glide) {
+    var on = pager.querySelector('.pg.on'), ind = pager.querySelector('.pg-ind'); if (!on || !ind) return;
+    var pr = pager.getBoundingClientRect(), r = on.getBoundingClientRect();
+    var x = Math.round((r.left - pr.left - pager.clientLeft) * 10) / 10, w = Math.round(r.width * 10) / 10;
+    if (glide && lastInd && (lastInd.x !== x || lastInd.w !== w)) {
+      ind.style.transition = 'none'; ind.style.width = lastInd.w + 'px'; ind.style.transform = 'translateX(' + lastInd.x + 'px)';
+      void ind.offsetWidth; ind.style.transition = '';
+      ind.classList.remove('go'); void ind.offsetWidth; ind.classList.add('go');
+    } else { ind.style.transition = 'none'; }
+    ind.style.width = w + 'px'; ind.style.transform = 'translateX(' + x + 'px)';
+    if (!glide) { void ind.offsetWidth; ind.style.transition = ''; }
+    ind.classList.add('ready'); lastInd = { x: x, w: w };
+  }
   function drawPager() {
-    var n = pagesCount(); pager.hidden = n < 2; if (n < 2) { pager.innerHTML = ''; return; }
-    var chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', nums = [], out = '';
+    var n = pagesCount(); pager.hidden = n < 2; if (n < 2) { pager.innerHTML = ''; lastInd = null; return; }
+    var chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', nums = [], out = '<span class="pg-ind" aria-hidden="true"></span>';
     for (var p = 0; p < n; p++) if (n <= 7 || p === 0 || p === n - 1 || Math.abs(p - page) <= 1) nums.push(p);
     out += '<button type="button" class="pg pg-arrow" data-go="' + (page - 1) + '" aria-label="' + esc(t('صفحهٔ قبل')) + '"' + (page === 0 ? ' disabled' : '') + '>' + chev + '</button>';
     nums.forEach(function (p, i) {
@@ -62,22 +80,30 @@
     });
     out += '<button type="button" class="pg pg-arrow pg-next" data-go="' + (page + 1) + '" aria-label="' + esc(t('صفحهٔ بعد')) + '"' + (page === n - 1 ? ' disabled' : '') + '>' + chev + '</button>';
     pager.innerHTML = out;
+    placeInd(!RMQ.matches && !!lastInd);
   }
   function goPage(p) {
     var n = pagesCount(); if (p < 0 || p >= n || p === page) return;
     var dir = p > page ? 1 : -1; page = p; drawPager();
     var html = allRev.slice(page * PER, page * PER + PER).map(card).join('');
+    clearAnims();
     if (RMQ.matches || !list.animate) { list.innerHTML = html; return; }
-    if (anim) { anim.cancel(); anim = null; }
-    var s = (document.documentElement.dir === 'ltr' ? 1 : -1) * dir, mine = page;
-    anim = list.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateX(' + (-s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-    anim.onfinish = function () {
+    var s = (document.documentElement.dir === 'ltr' ? 1 : -1) * dir;
+    var out = list.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateX(' + (-s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    anim = out;
+    out.onfinish = function () {
+      if (anim !== out) return;
       list.innerHTML = html;
-      anim = list.animate([{ opacity: 0, transform: 'translateX(' + (s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 520, easing: 'cubic-bezier(.22,1.2,.4,1)' });
-      anim.onfinish = function () { anim = null; };
+      out.cancel();                                              /* release the fill:forwards BEFORE the entrance animation, otherwise the list stays at opacity 0 */
+      var inn = list.animate([{ opacity: 0, transform: 'translateX(' + (s * 56) + 'px) scale(.96)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 520, easing: 'cubic-bezier(.22,1.2,.4,1)' });
+      anim = inn;
+      inn.onfinish = function () { if (anim === inn) anim = null; };
     };
   }
   pager.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b && !b.disabled) goPage(parseInt(b.getAttribute('data-go'), 10)); });
+  pager.addEventListener('pointermove', function (e) { var r = pager.getBoundingClientRect(); pager.style.setProperty('--mx', (e.clientX - r.left) + 'px'); });
+  addEventListener('resize', function () { if (!pager.hidden) placeInd(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!pager.hidden) placeInd(false); });
   (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(function () { draw(); });
 
   function render() {
