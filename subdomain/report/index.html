@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>گزارش مشکل | ملوگلس</title>
+  <meta name="description" content="مشکل یا باگ برنامه ملوگلس را برای ما گزارش کنید تا سریع‌تر رفعش کنیم.">
+  <meta name="theme-color" content="#0c0919">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span><span class="bar b4"></span><span class="bar b5"></span>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="https://meloglass.ir" aria-label="ملوگلس">
+      <svg class="logo" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <rect x="4" y="16" width="6" height="14" rx="3"/>
+        <rect x="13" y="8" width="6" height="26" rx="3"/>
+        <rect x="22" y="12" width="6" height="20" rx="3"/>
+        <rect x="31" y="18" width="6" height="10" rx="3"/>
+      </svg>
+      <span class="brand-name">MeloGlass</span>
+    </a>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="reportCard">
+      <h1>گزارش مشکل</h1>
+      <p class="lead">هر مشکلی که در ملوگلس دیدید را برایمان بنویسید. هرچه توضیح دقیق‌تر باشد، زودتر پیدایش می‌کنیم.</p>
+
+      <form id="reportForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">نام</label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+            <small class="err" data-for="name"></small>
+          </div>
+          <div class="field">
+            <label for="email">ایمیل</label>
+            <input id="email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="120" required placeholder="you@example.com">
+            <small class="err" data-for="email"></small>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="subject">موضوع</label>
+          <input id="subject" name="subject" type="text" maxlength="120" required placeholder="مثلاً: پخش‌کننده بعد از قفل صفحه متوقف می‌شود">
+          <small class="err" data-for="subject"></small>
+        </div>
+
+        <div class="field">
+          <label for="message">مشکل</label>
+          <textarea id="message" name="message" rows="6" maxlength="3000" required placeholder="چه اتفاقی افتاد؟ قبلش چه کاری انجام می‌دادید؟"></textarea>
+          <div class="counter"><span id="count">0</span> / 3000</div>
+          <small class="err" data-for="message"></small>
+        </div>
+
+        <fieldset class="device" id="deviceBox">
+          <legend>اطلاعات دستگاه</legend>
+          <p class="hint">برای اینکه بتوانیم مشکل را بهتر و سریع‌تر حل کنیم، اطلاعات زیر کمکمان می‌کند.</p>
+          <p class="source" id="sourceNote" data-state="detect">
+            <span class="dot"></span><span id="sourceText">در حال تشخیص از مرورگر…</span>
+          </p>
+
+          <div class="row three">
+            <div class="field">
+              <label for="platform">دستگاه</label>
+              <select id="platform" name="platform">
+                <option value="android" selected>اندروید</option>
+                <option value="other">سایر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="osVersion">نسخه سیستم‌عامل</label>
+              <input id="osVersion" name="osVersion" type="text" dir="ltr" maxlength="40" placeholder="Android 14">
+            </div>
+            <div class="field">
+              <label for="deviceModel">مدل دستگاه</label>
+              <input id="deviceModel" name="deviceModel" type="text" dir="ltr" maxlength="80" placeholder="Pixel 7">
+            </div>
+          </div>
+        </fieldset>
+
+        <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="appVersion" id="appVersion">
+        <input type="hidden" name="infoSource" id="infoSource" value="browser">
+
+        <button type="submit" class="send" id="sendBtn">
+          <span class="label">ارسال</span>
+          <span class="spin" aria-hidden="true"></span>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card done" id="doneCard" hidden>
+      <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true">
+        <circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/>
+      </svg>
+      <h2>گزارش شما ارسال شد</h2>
+      <p class="lead">ممنون که کمک کردید ملوگلس بهتر شود. اگر لازم باشد از طریق ایمیل با شما در تماس خواهیم بود.</p>
+      <button type="button" class="send ghost" id="againBtn"><span class="label">ثبت گزارش جدید</span></button>
+    </section>
+  </main>
+
+  <footer class="foot">© <span id="year"></span> MeloGlass</footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
