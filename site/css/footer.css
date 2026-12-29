@@ -16,7 +16,9 @@
 .brand img{width:46px;height:46px;border-radius:14px;box-shadow:0 6px 22px rgba(153,113,255,.4)}
 .brand b{font-size:1.5rem;font-weight:400;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
 .foot-about{color:var(--m);font-size:.92rem;max-width:34ch}
-.foot-bottom{max-width:1120px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--gb);display:flex;justify-content:center;color:var(--m);font-size:.88rem}
+.foot-bottom{max-width:1120px;margin:40px auto 0;padding-top:22px;border-top:1px solid var(--gb);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 26px;color:var(--m);font-size:.88rem}
+.foot-link{color:var(--m);font-size:.88rem;border-bottom:1px dashed currentColor;padding-bottom:1px;transition:color .3s}
+.foot-link:hover,.foot-link:focus-visible{color:var(--on)}
 .copy{display:flex;align-items:center;gap:8px}
 .copy svg{width:18px;height:18px;stroke:var(--m);fill:none;stroke-width:1.8;stroke-linecap:round}
 

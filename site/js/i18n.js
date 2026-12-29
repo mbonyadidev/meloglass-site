@@ -90,6 +90,7 @@
  "پخش و مدیریت آهنگ‌های گوشی": "Plays and manages your phone's songs",
  "تمامی حقوق این وب‌سایت برای ملوگلس محفوظ است.": "All rights of this website are reserved for MeloGlass.",
  "توسعه‌دهنده و برنامه‌نویس": "Developer & programmer",
+ "سیاست حریم خصوصی": "Privacy Policy",
  "تغییر زبان به انگلیسی": "Switch language to Persian",
  "تغییر حالت روز و شب": "Toggle light / dark mode",
  "نمونه": "Sample",

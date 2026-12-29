@@ -7,9 +7,11 @@
  */
 const REPORT_ENDPOINT = "/api/report"; // same Worker serves the site and the API
 
-// "Open MeloGlass" button: Android package name of the app (applicationId) and a page to open if it is not installed
-const APP_PACKAGE = "io.meloglass";             // applicationId of the app
-const APP_FALLBACK_URL = "https://meloglass.ir";  // <-- opened when the app is not installed
+// "Back to the app" button.
+// APP_PACKAGE must be the exact applicationId of the Android app (see android/app/build.gradle). If it is wrong the app cannot be launched.
+// APP_FALLBACK_URL is opened ONLY on desktop browsers (a phone never goes to the website, it only tries to open the app).
+const APP_PACKAGE = "io.meloglass";
+const APP_FALLBACK_URL = "https://meloglass.ir";
 
 const $ = (id) => document.getElementById(id);
 const form = $("reportForm");
@@ -236,14 +238,40 @@ $("againBtn").addEventListener("click", () => {
   fromApp() || fromBrowser();
 });
 
-/* ---------- open the app ---------- */
+/* ---------- back to the app ---------- */
 const openBtn = $("openAppBtn");
-// only useful on Android (the app can also pass &platform=android in the link)
-if (/Android/i.test(navigator.userAgent) || params.get("platform") === "android") openBtn.hidden = false;
+const openLabel = $("openAppLabel");
+const openNote = $("openAppNote");
+const UA = navigator.userAgent || "";
+const isAndroid = /Android/i.test(UA) || params.get("platform") === "android";
+const isWebView = /Android/i.test(UA) && /;\s*wv\)/.test(UA);
+
+// phones/tablets: "Back to the app"; desktop: "Back to the MeloGlass website"
+openLabel.textContent = isAndroid ? "بازگشت به برنامه" : "بازگشت به سایت ملوگلس";
 
 openBtn.addEventListener("click", () => {
-  // Android intent: launches the app's main screen; if it is not installed the browser opens the fallback page
+  openNote.textContent = "";
+
+  // desktop: there is no app to return to, so go to the website
+  if (!isAndroid) { location.href = APP_FALLBACK_URL; return; }
+
+  // the report page is shown inside a WebView of the app itself: just close / go back to the app screen
+  if (isWebView) {
+    try { window.close(); } catch (_) {}
+    if (history.length > 1) history.back();
+    openNote.textContent = "برای بازگشت به برنامه از دکمهٔ «بازگشت» گوشی استفاده کنید.";
+    return;
+  }
+
+  // Android browser: launch the app's main screen. No browser_fallback_url on purpose: the user must never end up on the website.
   location.href =
     "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;" +
-    "package=" + APP_PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(APP_FALLBACK_URL) + ";end";
+    "package=" + APP_PACKAGE + ";end";
+
+  // if the page is still in front after a moment, the app did not open (not installed / wrong package)
+  setTimeout(() => {
+    if (document.visibilityState === "visible") {
+      openNote.textContent = "برنامه باز نشد. لطفاً ملوگلس را به‌صورت دستی از صفحهٔ اصلی گوشی باز کنید.";
+    }
+  }, 2000);
 });

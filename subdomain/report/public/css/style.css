@@ -49,8 +49,7 @@ body{
   background:rgba(12,9,25,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--glass);}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;direction:ltr}
-.logo rect{fill:url(#none);fill:var(--cyan)}
-.logo rect:nth-child(odd){fill:var(--violet)}
+.logo{width:36px;height:36px;border-radius:11px;flex:none;box-shadow:0 4px 16px rgba(139,92,246,.45)}
 .brand-name{font-weight:600;font-size:1.25rem;letter-spacing:.3px}
 
 .wrap{position:relative;z-index:1;flex:1;width:100%;max-width:720px;margin:0 auto;padding:32px 16px 24px}
@@ -168,3 +167,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .actions .send{flex:1;margin-top:0}
 .actions [hidden]{display:none}
 @media (max-width:420px){.actions{flex-direction:column-reverse}}
+
+.actions+.status{margin-top:14px;color:var(--muted)}
