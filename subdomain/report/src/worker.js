@@ -1,6 +1,7 @@
 /**
  * MeloGlass report -> Telegram
- * Cloudflare Worker. Receives the JSON from the report form and sends it to a Telegram chat.
+ * One Cloudflare Worker: serves the static site (public/) and receives the form on POST /api/report,
+ * then sends it to a Telegram chat.
  *
  * Secrets (never put in code):  BOT_TOKEN, CHAT_ID
  * Variable (wrangler.toml):     ALLOWED_ORIGIN   e.g. https://report.meloglass.ir
@@ -10,6 +11,10 @@ const MAX = { name: 80, email: 120, subject: 120, message: 3000, short: 80 };
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    // Everything except the API is the static site (public/ folder)
+    if (url.pathname !== "/api/report") return env.ASSETS.fetch(request);
+
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
     const originOk = allowed.length === 0 || allowed.includes(origin);

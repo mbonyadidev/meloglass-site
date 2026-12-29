@@ -1,0 +1,16 @@
+name = "meloglass-report"        # must match the worker's name in the Cloudflare dashboard
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+# Origin(s) allowed to POST, comma separated, no trailing slash.
+# Add your *.workers.dev URL too while testing.
+ALLOWED_ORIGIN = "https://report.meloglass.ir"
+
+# Attach the subdomain (DNS of meloglass.ir must be on Cloudflare).
+# Or skip this and add it in the dashboard: Settings > Domains & Routes > Add > Custom domain.
+# routes = [{ pattern = "report.meloglass.ir", custom_domain = true }]

@@ -1,11 +1,11 @@
 /* MeloGlass report form
  *
- * 1) Set REPORT_ENDPOINT to the URL that receives the report (JSON POST).
+ * 1) REPORT_ENDPOINT points to the Worker API on the same domain.
  * 2) The app opens this page with query parameters (see README.md):
  *      ?platform=android&os=14&model=Pixel%207&app=1.0.4.10
  *    Anything the app sends wins; whatever is missing is detected from the browser.
  */
-const REPORT_ENDPOINT = "https://meloglass-report.m-bonyadi-dev.workers.dev"; 
+const REPORT_ENDPOINT = "/api/report"; // same Worker serves the site and the API
 
 const $ = (id) => document.getElementById(id);
 const form = $("reportForm");
