@@ -211,7 +211,8 @@ form.addEventListener("submit", async (e) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {
     await finishProgress(false);
-    status.textContent = errorText[err.code] || "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.";
+    status.textContent = (errorText[err.code] || "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.") +
+      (err.code ? " [" + err.code + "]" : "");
     status.classList.add("bad");
     resetTurnstile();
   }
