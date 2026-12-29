@@ -162,3 +162,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .send.loading{cursor:progress}
 .send.loading .label{font-variant-numeric:tabular-nums}
 .send[disabled]{pointer-events:none}
+
+/* done card actions */
+.actions{display:flex;gap:12px;margin-top:8px}
+.actions .send{flex:1;margin-top:0}
+.actions [hidden]{display:none}
+@media (max-width:420px){.actions{flex-direction:column-reverse}}

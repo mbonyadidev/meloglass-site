@@ -7,6 +7,10 @@
  */
 const REPORT_ENDPOINT = "/api/report"; // same Worker serves the site and the API
 
+// "Open MeloGlass" button: Android package name of the app (applicationId) and a page to open if it is not installed
+const APP_PACKAGE = "io.meloglass";             // applicationId of the app
+const APP_FALLBACK_URL = "https://meloglass.ir";  // <-- opened when the app is not installed
+
 const $ = (id) => document.getElementById(id);
 const form = $("reportForm");
 const fields = { platform: $("platform"), osVersion: $("osVersion"), deviceModel: $("deviceModel") };
@@ -211,8 +215,7 @@ form.addEventListener("submit", async (e) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {
     await finishProgress(false);
-    status.textContent = (errorText[err.code] || "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.") +
-      (err.code ? " [" + err.code + "]" : "");
+    status.textContent = errorText[err.code] || "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.";
     status.classList.add("bad");
     resetTurnstile();
   }
@@ -231,4 +234,16 @@ $("againBtn").addEventListener("click", () => {
   resetTurnstile();
   fields.platform.value = "android";
   fromApp() || fromBrowser();
+});
+
+/* ---------- open the app ---------- */
+const openBtn = $("openAppBtn");
+// only useful on Android (the app can also pass &platform=android in the link)
+if (/Android/i.test(navigator.userAgent) || params.get("platform") === "android") openBtn.hidden = false;
+
+openBtn.addEventListener("click", () => {
+  // Android intent: launches the app's main screen; if it is not installed the browser opens the fallback page
+  location.href =
+    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;" +
+    "package=" + APP_PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(APP_FALLBACK_URL) + ";end";
 });
