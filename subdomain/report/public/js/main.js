@@ -18,7 +18,8 @@ const form = $("reportForm");
 const fields = { platform: $("platform"), osVersion: $("osVersion"), deviceModel: $("deviceModel") };
 const touched = { platform: false, osVersion: false, deviceModel: false };
 
-$("year").textContent = new Date().getFullYear();
+try { $("year").textContent = new Date().toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric" }); }
+catch (_) { $("year").textContent = new Date().getFullYear(); }
 
 /* ---------- device info ---------- */
 const params = new URLSearchParams(location.search);
@@ -167,8 +168,35 @@ const errorText = {
   payload_too_large: "متن بیش از حد طولانی است.",
 };
 
+/* Cloudflare Turnstile, rendered explicitly so its theme follows the page theme (light / dark) */
+const TURNSTILE_SITE_KEY = "0x4AAAAAAHHXriJ2aVMZybgk"; // public key of the widget (same one that was in index.html)
+let tsId = null;
+const pageTheme = () => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+function renderTurnstile() {
+  if (!window.turnstile) return;
+  if (tsId !== null) { try { window.turnstile.remove(tsId); } catch (_) {} tsId = null; }
+  tsId = window.turnstile.render("#tsBox", {
+    sitekey: TURNSTILE_SITE_KEY, theme: pageTheme(), language: "fa", action: "report",
+    "error-callback": () => { $("tsErr").textContent = "بارگذاری تأیید امنیتی ناموفق بود؛ صفحه را دوباره باز کنید."; },
+    callback: () => { $("tsErr").textContent = ""; },
+  });
+}
+window.__meloReportTs = renderTurnstile;
+{
+  const sc = document.createElement("script");
+  sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__meloReportTs";
+  sc.async = true; sc.defer = true;
+  sc.onerror = () => { $("tsErr").textContent = "تأیید امنیتی بارگذاری نشد؛ اتصال اینترنت یا فیلترشکن را بررسی کنید."; };
+  document.head.appendChild(sc);
+}
+// re-draw the widget in the matching colours when the visitor switches light / dark (only if it is not solved yet)
+new MutationObserver(() => {
+  const solved = (form.querySelector('[name="cf-turnstile-response"]') || {}).value;
+  if (!solved) renderTurnstile();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
 function resetTurnstile() {
-  try { if (window.turnstile) window.turnstile.reset(); } catch (_) {}
+  try { if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); } catch (_) {}
 }
 
 form.addEventListener("submit", async (e) => {

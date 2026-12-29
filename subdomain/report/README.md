@@ -14,7 +14,7 @@ subdomain/report/
 
 ## Turnstile
 1. Dashboard > Turnstile > Add widget. Hostnames: report.meloglass.ir (add the workers.dev host while testing).
-2. Site key  -> public/index.html, data-sitekey="..."
+2. Site key  -> public/js/main.js, TURNSTILE_SITE_KEY
 3. Secret key -> Worker secret TURNSTILE_SECRET
 
 ## App -> site

@@ -5,29 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>گزارش مشکل | ملوگلس</title>
   <meta name="description" content="مشکل یا باگ برنامه ملوگلس را برای ما گزارش کنید تا سریع‌تر رفعش کنیم.">
-  <meta name="theme-color" content="#0c0919">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07061a">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="no-referrer">
+  <script src="js/prefs.js"></script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/IRANSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="bg" aria-hidden="true">
-    <span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span><span class="bar b4"></span><span class="bar b5"></span>
+  <div class="nav-wrap"><nav class="nav glass" aria-label="منوی صفحه">
+    <a class="back" href="https://meloglass.ir" aria-label="ملوگلس"><img src="assets/img/logo.svg" width="26" height="26" alt=""><b class="script">MeloGlass</b></a>
+  </nav></div>
+
+  <div class="ctl" id="ctl">
+  <span class="ctl-item"><button type="button" class="ctl-btn glass" id="themeBtn" aria-label="تغییر حالت روز و شب" title="تغییر حالت روز و شب" aria-pressed="true"><svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="moonMask"><rect x="-8" y="-8" width="40" height="40" fill="#fff"/><circle class="mm" cx="17" cy="7" r="7" fill="#000"/></mask></defs><circle class="core" cx="12" cy="12" r="9" fill="currentColor" mask="url(#moonMask)"/><g class="rays"><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(0 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(45 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(90 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(135 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(180 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(225 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(270 12 12)"/><line x1="12" y1="1.8" x2="12" y2="4.2" transform="rotate(315 12 12)"/></g></svg></button><i class="bub b1" aria-hidden="true"></i><i class="bub b2" aria-hidden="true"></i></span>
+
   </div>
 
-  <header class="top">
-    <a class="brand" href="https://meloglass.ir" aria-label="ملوگلس">
-      <img class="logo" src="img/logo.svg" width="36" height="36" alt="" aria-hidden="true">
-      <span class="brand-name">MeloGlass</span>
-    </a>
-  </header>
-
   <main class="wrap">
-    <section class="card" id="reportCard">
-      <h1>گزارش مشکل</h1>
-      <p class="lead">هر مشکلی که در ملوگلس دیدید را برایمان بنویسید. هرچه توضیح دقیق‌تر باشد، زودتر پیدایش می‌کنیم.</p>
+    <section class="glass card" id="reportCard">
+      <header class="head">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.2v.01"/></svg></span>
+        <h1>گزارش مشکل</h1>
+        <p class="lead">هر مشکلی که در ملوگلس دیدید را برایمان بنویسید. هرچه توضیح دقیق‌تر باشد، زودتر پیدایش می‌کنیم.</p>
+      </header>
 
       <form id="reportForm" novalidate>
         <div class="row">
@@ -96,12 +101,12 @@
         <input type="hidden" name="infoSource" id="infoSource" value="browser">
 
         <div class="ts-wrap">
-          <!-- Cloudflare Turnstile: put your SITE KEY (public) below -->
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHHXriJ2aVMZybgk" data-theme="dark" data-language="fa" data-action="report"></div>
+          <!-- Cloudflare Turnstile is rendered by js/main.js (public site key is TURNSTILE_SITE_KEY there) -->
+          <div id="tsBox"></div>
           <small class="err" id="tsErr"></small>
         </div>
 
-        <button type="submit" class="send" id="sendBtn" aria-live="polite">
+        <button type="submit" class="btn send" id="sendBtn" aria-live="polite">
           <span class="fill" aria-hidden="true"></span>
           <span class="label" id="sendLabel">ارسال</span>
         </button>
@@ -109,22 +114,26 @@
       </form>
     </section>
 
-    <section class="card done" id="doneCard" hidden>
+    <section class="glass card done" id="doneCard" hidden>
       <svg class="check" viewBox="0 0 52 52" width="72" height="72" aria-hidden="true">
         <circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/>
       </svg>
       <h2>گزارش شما ارسال شد</h2>
       <p class="lead">ممنون که کمک کردید ملوگلس بهتر شود. اگر لازم باشد از طریق ایمیل با شما در تماس خواهیم بود.</p>
       <div class="actions">
-        <button type="button" class="send" id="openAppBtn"><span class="label" id="openAppLabel">بازگشت به برنامه</span></button>
-        <button type="button" class="send ghost" id="againBtn"><span class="label">ثبت گزارش جدید</span></button>
+        <button type="button" class="btn send" id="openAppBtn"><span class="label" id="openAppLabel">بازگشت به برنامه</span></button>
+        <button type="button" class="btn ghost send" id="againBtn"><span class="label">ثبت گزارش جدید</span></button>
       </div>
       <p class="status" id="openAppNote" role="status" aria-live="polite"></p>
     </section>
   </main>
 
-  <footer class="foot">© <span id="year"></span> MeloGlass</footer>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <footer class="foot rp-foot">
+    <div class="foot-bottom"><div class="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.5a3.5 3.5 0 100 5"/></svg><span>تمامی حقوق این وب‌سایت برای ملوگلس محفوظ است. <span id="year"></span></span></div></div>
+  </footer>
+
+  <script src="js/bg-icons.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/theme.js"></script>
 </body>
 </html>

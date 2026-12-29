@@ -1,0 +1,30 @@
+/* 404 page: reuses the main site's glass theme (base.css / fonts.css / footer.css). */
+html[lang="fa"] .en,html[lang="en"] .fa{display:none!important}
+.nav .back{display:inline-flex;align-items:center;gap:6px;color:var(--on)}
+.nav .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[dir="ltr"] .nav .back svg{transform:scaleX(-1)}
+
+.nf{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:110px 20px 40px}
+.nf-card{width:min(640px,100%);padding:44px 32px 38px;text-align:center;display:grid;justify-items:center;gap:14px}
+.nf-num{direction:ltr;display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,14px);line-height:1}
+.nf-num .d{font-family:var(--font);font-weight:700;font-size:clamp(5.2rem,22vw,9rem);letter-spacing:-.02em;
+  background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 28px rgba(153,113,255,.35))}
+.nf-disc{width:clamp(4.6rem,19vw,7.8rem);height:clamp(4.6rem,19vw,7.8rem);flex:none;animation:nf-spin 9s linear infinite;filter:drop-shadow(0 8px 28px rgba(153,113,255,.5))}
+.nf-disc .g{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1}
+.nf-disc .lab{fill:url(#nfGrad)}
+.nf-disc .hole{fill:var(--bg)}
+.nf-disc .shine{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.5;stroke-linecap:round}
+@keyframes nf-spin{to{transform:rotate(360deg)}}
+.nf-card h1{font-size:clamp(1.4rem,4.6vw,2rem);font-weight:700;line-height:1.6;color:var(--on)}
+.nf-card p{color:var(--soft);font-size:1rem;max-width:44ch;line-height:2}
+.nf-eq{display:flex;align-items:flex-end;justify-content:center;gap:7px;height:38px;direction:ltr;margin:4px 0 6px}
+.nf-eq i{width:9px;height:100%;border-radius:6px;background:linear-gradient(180deg,var(--p),var(--b));box-shadow:0 0 14px rgba(153,113,255,.55);
+  transform-origin:bottom;animation:nf-eq 1.4s ease-in-out infinite}
+.nf-eq i:nth-child(2){animation-delay:-.35s}.nf-eq i:nth-child(3){animation-delay:-.7s}
+.nf-eq i:nth-child(4){animation-delay:-1.05s}.nf-eq i:nth-child(5){animation-delay:-.2s}
+@keyframes nf-eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.nf-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.nf-foot{margin-top:0;padding:40px 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.nf-foot .foot-bottom{margin-top:0}
+@media(max-width:600px){.nf-card{padding:34px 20px 30px}.nf{padding-top:96px}}
+@media(prefers-reduced-motion:reduce){.nf-disc,.nf-eq i{animation:none}.nf-eq i{transform:scaleY(.7)}}

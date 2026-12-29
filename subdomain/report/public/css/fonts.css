@@ -1,0 +1,9 @@
+/* Persian: IRANSans  |  English letters: Pacifico (curvy script) */
+@font-face{font-family:"IRANSans";font-weight:300;font-style:normal;font-display:swap;src:url("../assets/fonts/IRANSans-Light.woff2") format("woff2")}
+@font-face{font-family:"IRANSans";font-weight:400;font-style:normal;font-display:swap;src:url("../assets/fonts/IRANSans-Regular.woff2") format("woff2")}
+@font-face{font-family:"IRANSans";font-weight:500;font-style:normal;font-display:swap;src:url("../assets/fonts/IRANSans-Medium.woff2") format("woff2")}
+@font-face{font-family:"IRANSans";font-weight:700;font-style:normal;font-display:swap;src:url("../assets/fonts/IRANSans-Bold.woff2") format("woff2")}
+/* English letters: Quicksand (soft, rounded, readable). Pacifico stays for the brand/wordmark only (class .script) */
+@font-face{font-family:"Melo Sans";font-weight:300 700;font-style:normal;font-display:swap;src:url("../assets/fonts/Quicksand-Latin.woff2") format("woff2");unicode-range:U+0041-005A,U+0061-007A}
+/* Only A-Z / a-z use the script font, so Persian text, digits and punctuation stay in IRANSans */
+@font-face{font-family:"Melo Script";font-weight:400;font-style:normal;font-display:swap;src:url("../assets/fonts/Pacifico-Latin.woff2") format("woff2");unicode-range:U+0041-005A,U+0061-007A}

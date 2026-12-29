@@ -4,5 +4,5 @@ window.MELO_CONFIG = {
                                    // (or a full GitHub Releases link: "https://github.com/USER/REPO/releases/download/v1.0.0.1/MeloGlass.apk")
   mirrors: ["", "", ""],           // up to 3 extra download links
   reviewsEndpoint: "https://api.meloglass.ir",   // Cloudflare Worker (see DEPLOY.md). Leave "" to test locally without a server
-  turnstileSiteKey: ""             // PUBLIC site key of your Cloudflare Turnstile widget (not the secret key)
+  turnstileSiteKey: "0x4AAAAAAHEKksr5wREqCXB1"             // PUBLIC site key of your Cloudflare Turnstile widget (not the secret key)
 };

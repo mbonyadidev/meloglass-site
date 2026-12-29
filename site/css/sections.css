@@ -152,7 +152,8 @@
 .rev-form{position:relative}
 /* honeypot: hidden without pushing anything off-screen (the old left:-9999px made the RTL page scrollable sideways) */
 .rev-form .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;clip-path:inset(50%);white-space:nowrap}
-#revTs{display:flex;justify-content:center;min-height:0}
+#revTs{display:flex;justify-content:center;min-height:65px;margin:6px 0}
+#revTs:empty{display:none}
 .rev-form input::placeholder,.rev-form textarea::placeholder{color:var(--m)}
 .star-pick{display:flex;gap:4px;direction:ltr;justify-content:center}
 .star-pick button{background:none;border:0;padding:2px;cursor:pointer;transition:transform .4s var(--sp)}

@@ -117,18 +117,38 @@
     [].forEach.call(document.querySelectorAll('#revStars svg'), function (s, i) { s.classList.toggle('on', i < Math.round(avg)); });
   }
 
-  /* Cloudflare Turnstile (loaded only when the visitor starts to fill in the form) */
-  var tsId = null, tsToken = '', tsLoading = false;
+  /* Cloudflare Turnstile. The script is loaded as soon as the review form comes near the screen (or the visitor touches it),
+     so the check is usually finished before "send" is pressed. The widget is always visible (it used to be "interaction-only",
+     which hid it). If "send" is pressed too early the form simply waits for the token instead of failing. */
+  var tsId = null, tsToken = '', tsLoading = false, tsWaiters = [];
+  function tsSet(tok) {
+    tsToken = tok || '';
+    if (tsToken) tsWaiters.splice(0).forEach(function (f) { f(tsToken); });
+  }
+  function waitToken(ms) {
+    return new Promise(function (resolve) {
+      if (tsToken) return resolve(tsToken);
+      var done = false, fin = function (v) { if (!done) { done = true; resolve(v); } };
+      tsWaiters.push(fin); setTimeout(function () { fin(''); }, ms);
+    });
+  }
+  function tsReset() { if (tsId !== null && window.turnstile) { try { window.turnstile.reset(tsId); } catch (er) {} } }
   function loadTurnstile() {
     if (!API || !cfg.turnstileSiteKey || tsLoading) return; tsLoading = true;
     window.__meloTs = function () {
-      tsId = window.turnstile.render('#revTs', {
-        sitekey: cfg.turnstileSiteKey, theme: (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'), language: EN() ? 'en' : 'fa', appearance: 'interaction-only',
-        callback: function (t) { tsToken = t; }, 'expired-callback': function () { tsToken = ''; }, 'error-callback': function () { tsToken = ''; }
+      var box = document.getElementById('revTs');
+      tsId = window.turnstile.render(box, {
+        sitekey: cfg.turnstileSiteKey, action: 'review', appearance: 'always', retry: 'auto', 'refresh-expired': 'auto',
+        theme: (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'), language: EN() ? 'en' : 'fa',
+        callback: function (tk) { tsSet(tk); },
+        'expired-callback': function () { tsToken = ''; },
+        'timeout-callback': function () { tsToken = ''; tsReset(); },
+        'error-callback': function () { tsToken = ''; setTimeout(tsReset, 1500); }
       });
     };
     var s = document.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__meloTs'; s.async = true; s.defer = true;
+    s.onerror = function () { tsLoading = false; msg.textContent = t('بررسی امنیتی بارگذاری نشد؛ اتصال اینترنت یا فیلترشکن رو بررسی کن و دوباره امتحان کن.'); };
     document.head.appendChild(s);
   }
 
@@ -141,6 +161,10 @@
   });
   form.addEventListener('focusin', loadTurnstile, { once: true });
   form.addEventListener('pointerenter', loadTurnstile, { once: true });
+  if ('IntersectionObserver' in window) {
+    var tio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadTurnstile(); tio.disconnect(); } }, { rootMargin: '500px 0px' });
+    tio.observe(form);
+  } else loadTurnstile();
 
   var ERR = {
     captcha: 'تأیید «ربات نبودن» انجام نشد؛ چند ثانیه صبر کن و دوباره امتحان کن.',
@@ -150,6 +174,20 @@
     bad_rating: 'لطفاً امتیاز بده.'
   };      /* shown through t(...) so they follow the page language */
   var sending = false;
+  function post(name, text, tk, btn) {
+    fetch(API + '/review', {
+      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, rating: val, text: text, token: tk, website: (document.getElementById('revWebsite') || {}).value || '' })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; });
+    }).then(function (r) {
+      if (r.ok) {
+        msg.textContent = t('ممنون! نظرت برای بررسی ارسال شد و بعد از تأیید نمایش داده می‌شه.');
+        form.reset(); val = 0; pick.forEach(function (x) { x.classList.remove('on'); });
+      } else msg.textContent = t(ERR[r.d && r.d.error] || 'ارسال نشد؛ کمی بعد دوباره تلاش کن.');
+    }).catch(function () { msg.textContent = t('ارسال نشد؛ اتصال اینترنت رو بررسی کن.'); })
+      .then(function () { sending = false; btn.disabled = false; tsToken = ''; tsReset(); });   /* a token works only once */
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sending) return;
@@ -161,24 +199,18 @@
       msg.textContent = t('ممنون! نظرت روی همین دستگاه ذخیره شد.');
       form.reset(); val = 0; pick.forEach(function (x) { x.classList.remove('on'); }); render(); return;
     }
-    if (cfg.turnstileSiteKey && !tsToken) { loadTurnstile(); msg.textContent = t('چند ثانیه صبر کن تا بررسی امنیتی تموم بشه، بعد دوباره بزن.'); return; }
-    sending = true; msg.textContent = t('در حال ارسال...');
-    var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-    fetch(API + '/review', {
-      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, rating: val, text: text, token: tsToken, website: (document.getElementById('revWebsite') || {}).value || '' })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; });
-    }).then(function (r) {
-      if (r.ok) {
-        msg.textContent = t('ممنون! نظرت برای بررسی ارسال شد و بعد از تأیید نمایش داده می‌شه.');
-        form.reset(); val = 0; pick.forEach(function (x) { x.classList.remove('on'); });
-      } else msg.textContent = t(ERR[r.d && r.d.error] || 'ارسال نشد؛ کمی بعد دوباره تلاش کن.');
-    }).catch(function () { msg.textContent = t('ارسال نشد؛ اتصال اینترنت رو بررسی کن.'); })
-      .then(function () {
-        sending = false; btn.disabled = false; tsToken = '';
-        if (tsId !== null && window.turnstile) { try { window.turnstile.reset(tsId); } catch (er) {} }
-      });
+    if (!cfg.turnstileSiteKey) {                                 /* without the public key no token can exist and the server would answer "captcha" */
+      console.error('MeloGlass: set turnstileSiteKey in js/config.js (public Turnstile site key).');
+      msg.textContent = t('ارسال نظر موقتاً در دسترس نیست؛ کمی بعد دوباره امتحان کن.'); return;
+    }
+    var btn = form.querySelector('button[type=submit]');
+    sending = true; btn.disabled = true;
+    if (tsToken) { msg.textContent = t('در حال ارسال...'); post(name, text, tsToken, btn); return; }
+    loadTurnstile(); msg.textContent = t('در حال بررسی امنیتی...');
+    waitToken(25000).then(function (tk) {
+      if (!tk) { sending = false; btn.disabled = false; msg.textContent = t('بررسی امنیتی کامل نشد؛ تیک «ربات نیستم» رو بزن و دوباره امتحان کن.'); return; }
+      msg.textContent = t('در حال ارسال...'); post(name, text, tk, btn);
+    });
   });
   addEventListener('melo:lang', function () { msg.textContent = ''; render(); });
   render(); loadRemote();
