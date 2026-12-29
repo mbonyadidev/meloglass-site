@@ -20,7 +20,7 @@
   --font:"Fredoka","IRANSans","Vazirmatn",Tahoma,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
   min-height:100vh;font-family:var(--font);color:var(--text);line-height:1.8;
   background:radial-gradient(900px 600px at 85% -10%,#2a1763 0%,transparent 60%),
@@ -113,7 +113,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .status{min-height:1.6em;margin-top:12px;text-align:center;font-size:.92rem}
 .status.bad{color:var(--bad)}
 
-.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.hp{position:absolute;top:0;inset-inline-start:0;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 
 .done{text-align:center}
 .done[hidden]{display:none}

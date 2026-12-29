@@ -183,7 +183,7 @@ form.addEventListener("submit", async (e) => {
 
   const data = {
     name: $("name").value, email: $("email").value, subject: $("subject").value, message: $("message").value,
-    website: $("website").value, // honeypot, the server drops the request if filled
+    website: $("hp_c").value, // honeypot, the server drops the request if filled
     turnstileToken: token,
     language: navigator.language,
     shareDevice: share.checked,
