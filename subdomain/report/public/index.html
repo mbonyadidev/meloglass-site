@@ -60,39 +60,54 @@
           <small class="err" data-for="message"></small>
         </div>
 
-        <fieldset class="device" id="deviceBox">
-          <legend>اطلاعات دستگاه</legend>
-          <p class="hint">برای اینکه بتوانیم مشکل را بهتر و سریع‌تر حل کنیم، اطلاعات زیر کمکمان می‌کند.</p>
-          <p class="source" id="sourceNote" data-state="detect">
-            <span class="dot"></span><span id="sourceText">در حال تشخیص از مرورگر…</span>
-          </p>
-
-          <div class="row three">
-            <div class="field">
-              <label for="platform">دستگاه</label>
-              <select id="platform" name="platform">
-                <option value="android" selected>اندروید</option>
-                <option value="other">سایر</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="osVersion">نسخه سیستم‌عامل</label>
-              <input id="osVersion" name="osVersion" type="text" dir="ltr" maxlength="40" placeholder="Android 14">
-            </div>
-            <div class="field">
-              <label for="deviceModel">مدل دستگاه</label>
-              <input id="deviceModel" name="deviceModel" type="text" dir="ltr" maxlength="80" placeholder="Pixel 7">
-            </div>
+        <section class="device" id="deviceBox" aria-labelledby="devTitle">
+          <div class="device-head">
+            <h2 id="devTitle">اطلاعات دستگاه</h2>
+            <label class="switch" for="shareDevice">
+              <span class="switch-text" id="switchText">ارسال: فعال</span>
+              <input id="shareDevice" type="checkbox" checked role="switch">
+              <span class="track" aria-hidden="true"></span>
+            </label>
           </div>
-        </fieldset>
+          <p class="hint">برای اینکه بتوانیم مشکل را بهتر و سریع‌تر حل کنیم، اطلاعات زیر کمکمان می‌کند. اگر نمی‌خواهید ارسال شود، سوئیچ بالا را خاموش کنید.</p>
+
+          <fieldset class="fields" id="deviceFields">
+            <p class="source" id="sourceNote" data-state="detect">
+              <span class="dot"></span><span id="sourceText">در حال تشخیص از مرورگر…</span>
+            </p>
+            <div class="row three">
+              <div class="field">
+                <label for="platform">دستگاه</label>
+                <select id="platform" name="platform">
+                  <option value="android" selected>اندروید</option>
+                  <option value="other">سایر</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="osVersion">نسخه سیستم‌عامل</label>
+                <input id="osVersion" name="osVersion" type="text" dir="ltr" maxlength="40" placeholder="Android 14">
+              </div>
+              <div class="field">
+                <label for="deviceModel">مدل دستگاه</label>
+                <input id="deviceModel" name="deviceModel" type="text" dir="ltr" maxlength="80" placeholder="Pixel 7">
+              </div>
+            </div>
+          </fieldset>
+        </section>
 
         <input type="text" name="website" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="appVersion" id="appVersion">
         <input type="hidden" name="infoSource" id="infoSource" value="browser">
 
-        <button type="submit" class="send" id="sendBtn">
-          <span class="label">ارسال</span>
-          <span class="spin" aria-hidden="true"></span>
+        <div class="ts-wrap">
+          <!-- Cloudflare Turnstile: put your SITE KEY (public) below -->
+          <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-theme="dark" data-language="fa" data-action="report"></div>
+          <small class="err" id="tsErr"></small>
+        </div>
+
+        <button type="submit" class="send" id="sendBtn" aria-live="polite">
+          <span class="fill" aria-hidden="true"></span>
+          <span class="label" id="sendLabel">ارسال</span>
         </button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
@@ -109,6 +124,7 @@
   </main>
 
   <footer class="foot">© <span id="year"></span> MeloGlass</footer>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -7,10 +7,15 @@ directory = "./public"
 binding = "ASSETS"
 
 [vars]
-# Origin(s) allowed to POST, comma separated, no trailing slash.
+# Origin(s) allowed to POST, comma separated, no trailing slash. Required (empty = every request refused).
 # Add your *.workers.dev URL too while testing.
 ALLOWED_ORIGIN = "https://report.meloglass.ir"
 
-# Attach the subdomain (DNS of meloglass.ir must be on Cloudflare).
-# Or skip this and add it in the dashboard: Settings > Domains & Routes > Add > Custom domain.
-# routes = [{ pattern = "report.meloglass.ir", custom_domain = true }]
+# Secrets (set in the dashboard: Settings > Variables and secrets, type Secret):
+#   BOT_TOKEN, CHAT_ID, TURNSTILE_SECRET
+
+# Optional: per-IP rate limit (5 requests / 60 s). Uncomment, then redeploy.
+# [[ratelimits]]
+# name = "RATE_LIMITER"
+# namespace_id = "1001"
+# simple = { limit = 5, period = 60 }

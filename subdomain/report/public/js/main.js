@@ -1,19 +1,15 @@
 /* MeloGlass report form
  *
- * 1) REPORT_ENDPOINT points to the Worker API on the same domain.
- * 2) The app opens this page with query parameters (see README.md):
- *      ?platform=android&os=14&model=Pixel%207&app=1.0.4.10
- *    Anything the app sends wins; whatever is missing is detected from the browser.
+ * The app opens this page with query parameters (see README.md):
+ *   ?platform=android&os=14&model=Pixel%207&app=1.0.4.10
+ * Anything the app sends wins; whatever is missing is detected from the browser.
+ * The user can switch device info off; then nothing about the device is sent.
  */
 const REPORT_ENDPOINT = "/api/report"; // same Worker serves the site and the API
 
 const $ = (id) => document.getElementById(id);
 const form = $("reportForm");
-const fields = {
-  platform: $("platform"),
-  osVersion: $("osVersion"),
-  deviceModel: $("deviceModel"),
-};
+const fields = { platform: $("platform"), osVersion: $("osVersion"), deviceModel: $("deviceModel") };
 const touched = { platform: false, osVersion: false, deviceModel: false };
 
 $("year").textContent = new Date().getFullYear();
@@ -29,8 +25,7 @@ const pick = (...keys) => {
 };
 
 function setSource(state, text) {
-  const n = $("sourceNote");
-  n.dataset.state = state;
+  $("sourceNote").dataset.state = state;
   $("sourceText").textContent = text;
   $("infoSource").value = state;
 }
@@ -58,8 +53,7 @@ async function fromBrowser() {
   const m = ua.match(/Android\s([\d.]+)(?:;\s*([^;)]+?))?(?:\sBuild|\)|;)/i);
   if (m) {
     os = "Android " + m[1];
-    // Chrome freezes the UA model to "K" — ignore that placeholder
-    if (m[2] && m[2].trim() !== "K") model = m[2].trim();
+    if (m[2] && m[2].trim() !== "K") model = m[2].trim(); // Chrome freezes the model to "K"
   }
   try {
     if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
@@ -76,7 +70,7 @@ async function fromBrowser() {
   return Boolean(os || model);
 }
 
-(async function initDevice() {
+async function initDevice() {
   if (fromApp()) {
     setSource("app", "این اطلاعات به‌صورت خودکار از طریق اپلیکیشن ملوگلس پر شده است.");
     return;
@@ -84,7 +78,8 @@ async function fromBrowser() {
   const ok = await fromBrowser();
   if (ok) setSource("browser", "این اطلاعات از مرورگر شما تشخیص داده شد؛ اگر درست نیست اصلاحش کنید.");
   else setSource("manual", "اطلاعات دستگاه تشخیص داده نشد؛ لطفاً در صورت امکان خودتان وارد کنید.");
-})();
+}
+initDevice();
 
 Object.keys(fields).forEach((k) =>
   fields[k].addEventListener("input", () => {
@@ -93,7 +88,16 @@ Object.keys(fields).forEach((k) =>
   })
 );
 
-/* ---------- validation + submit ---------- */
+/* ---------- share-device switch ---------- */
+const share = $("shareDevice");
+function syncShare() {
+  $("deviceFields").disabled = !share.checked;
+  $("switchText").textContent = share.checked ? "ارسال: فعال" : "ارسال: غیرفعال";
+}
+share.addEventListener("change", syncShare);
+syncShare();
+
+/* ---------- validation ---------- */
 $("message").addEventListener("input", (e) => ($("count").textContent = e.target.value.length));
 
 const rules = {
@@ -116,42 +120,100 @@ function validate() {
   return ok;
 }
 
-const status = $("status");
+/* ---------- progress button ---------- */
 const btn = $("sendBtn");
+const label = $("sendLabel");
+const faNum = (n) => Number(n).toLocaleString("fa-IR");
+let timer = null, progress = 0;
+
+function setProgress(p) {
+  progress = p;
+  btn.style.setProperty("--p", p);
+  label.textContent = "در حال ارسال… " + faNum(Math.round(p)) + "٪";
+}
+function startProgress() {
+  btn.classList.add("loading");
+  btn.disabled = true;
+  setProgress(3);
+  // fetch gives no upload progress for such a tiny request, so the bar eases toward 90%
+  // and jumps to 100% when the server answers
+  timer = setInterval(() => setProgress(Math.min(90, progress + (92 - progress) * 0.07 + 0.4)), 120);
+}
+function finishProgress(success) {
+  clearInterval(timer);
+  if (success) {
+    setProgress(100);
+    return new Promise((r) => setTimeout(r, 450));
+  }
+  btn.classList.remove("loading");
+  btn.disabled = false;
+  btn.style.setProperty("--p", 0);
+  label.textContent = "ارسال";
+  return Promise.resolve();
+}
+
+/* ---------- submit ---------- */
+const status = $("status");
+const errorText = {
+  turnstile_failed: "تأیید امنیتی ناموفق بود. دوباره تیک امنیتی را بزنید.",
+  rate_limited: "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
+  invalid_input: "اطلاعات واردشده معتبر نیست. فرم را بررسی کنید.",
+  payload_too_large: "متن بیش از حد طولانی است.",
+};
+
+function resetTurnstile() {
+  try { if (window.turnstile) window.turnstile.reset(); } catch (_) {}
+}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   status.textContent = ""; status.className = "status";
+  $("tsErr").textContent = "";
   if (!validate()) return;
-  if ($("website").value) return; // honeypot
 
-  const data = Object.fromEntries(new FormData(form).entries());
-  delete data.website;
-  data.userAgent = navigator.userAgent;
-  data.language = navigator.language;
-  data.sentAt = new Date().toISOString();
+  const token = (form.querySelector('[name="cf-turnstile-response"]') || {}).value || "";
+  if (!token) {
+    $("tsErr").textContent = "لطفاً تیک تأیید امنیتی را کامل کنید.";
+    return;
+  }
 
-  btn.classList.add("loading");
+  const data = {
+    name: $("name").value, email: $("email").value, subject: $("subject").value, message: $("message").value,
+    website: $("website").value, // honeypot, the server drops the request if filled
+    turnstileToken: token,
+    language: navigator.language,
+    shareDevice: share.checked,
+  };
+  if (share.checked) {
+    data.platform = fields.platform.value;
+    data.osVersion = fields.osVersion.value;
+    data.deviceModel = fields.deviceModel.value;
+    data.appVersion = $("appVersion").value;
+    data.infoSource = $("infoSource").value;
+  }
+
+  startProgress();
   try {
-    if (REPORT_ENDPOINT) {
-      const r = await fetch(REPORT_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-    } else {
-      console.info("Demo mode, report not sent:", data);
-      await new Promise((r) => setTimeout(r, 600));
+    const r = await fetch(REPORT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.ok) {
+      const err = new Error(res.error || "HTTP " + r.status);
+      err.code = res.error;
+      throw err;
     }
+    await finishProgress(true);
     $("reportCard").hidden = true;
     $("doneCard").hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {
-    status.textContent = "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.";
+    await finishProgress(false);
+    status.textContent = errorText[err.code] || "ارسال انجام نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.";
     status.classList.add("bad");
-  } finally {
-    btn.classList.remove("loading");
+    resetTurnstile();
   }
 });
 
@@ -160,6 +222,12 @@ $("againBtn").addEventListener("click", () => {
   $("count").textContent = "0";
   $("doneCard").hidden = true;
   $("reportCard").hidden = false;
+  btn.classList.remove("loading");
+  btn.disabled = false;
+  btn.style.setProperty("--p", 0);
+  label.textContent = "ارسال";
+  syncShare();
+  resetTurnstile();
   fields.platform.value = "android";
   fromApp() || fromBrowser();
 });
