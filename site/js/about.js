@@ -91,7 +91,9 @@
   document.addEventListener('visibilitychange', kick);
   addEventListener('resize', function () { layout(); sizeViz(); });
   addEventListener('melo:lang', function () { layout(); sizeViz(); });      /* texts change length */
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    layout(); sizeViz(); ready = true; kick();
+  var fontsOk = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+  var pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { addEventListener('load', r); });
+  Promise.all([fontsOk, pageLoaded]).then(function () {
+    (window.requestIdleCallback || function (f) { setTimeout(f, 100); })(function () { layout(); ready = true; kick(); }, { timeout: 1500 });   /* viz canvas is sized on first draw */
   });
 })();

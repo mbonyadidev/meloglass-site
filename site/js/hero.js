@@ -262,7 +262,7 @@
     applyInk(bu, idle, t);
     if (idle > 0 || grpShift) {
       grp.setAttribute('transform', 'translate(' + G.tx + ',' + (G.ty + dyB) + ') scale(' + G.k + ')'); grpShift = idle > 0;
-      if (gradEl) {                                   /* colour flows slowly along the name */
+      if (gradEl && !lite) {                                   /* colour flows slowly along the name */
         var sh = Math.sin(t * .7) * 1100 * idle;
         gradEl.setAttribute('x1', -sh); gradEl.setAttribute('x2', 4815 - sh);
       }
@@ -271,12 +271,14 @@
     /* the pen circle */
     var visiblePen = e > 4.8 && !(tr >= 1);
     if (visiblePen && home) {
-      var p, c, rad = G.bwl / 2, S = penAt(0), E = penAt(total), tw2 = TW * k;
+      var p, c, rad = G.bwl / 2, S, E, tw2 = TW * k;
       if (e < 5.4) { p = home; c = BLUE; }
       else if (e < 6.1) {
+        S = penAt(0);
         p = bez(home, { x: (home.x + S.x) / 2, y: Math.min(home.y, S.y) - G.Lh * .9 }, S, tt); c = mix(BLUE, gradCol(0), tt);
       } else if (e < 9.6) { p = penAt(Lp); c = gradCol((p.x - G.tx) / tw2); rad *= .85; }
       else {
+        E = penAt(total);
         p = bez(E, { x: (E.x + home.x) / 2, y: Math.min(E.y, home.y) - G.Lh * .9 }, home, tr); c = mix(gradCol(1), BLUE, tr); rad *= lerp(.85, 1, tr);
       }
       pen.setAttribute('cx', p.x); pen.setAttribute('cy', p.y); pen.setAttribute('r', Math.max(2, rad)); pen.setAttribute('fill', rgb(c, .92));
@@ -315,6 +317,7 @@
   /* Adaptive quality: if frames take too long (slow phone, PageSpeed's throttled CPU) switch to "lite" mode:
      no glow/shadows, 1x canvas, 30 fps. The look stays the same, it just costs far less main-thread time. */
   var lastTs = 0, lastDraw = 0, slowSum = 0, slowN = 0;
+  var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.connection && navigator.connection.saveData);
   function goLite() {
     if (lite) return;
     lite = true; document.documentElement.classList.add('lite');
@@ -327,7 +330,7 @@
     var dt = lastTs ? ts - lastTs : 16; lastTs = ts;
     if (!lite && visible && el > .3) {                                              /* measure real frame time */
       slowSum += Math.min(dt, 120); slowN++;
-      if (slowN >= 20) { if (slowSum / slowN > 26) goLite(); slowSum = 0; slowN = 0; }
+      if (slowN >= 20) { if (slowSum / slowN > 21) goLite(); slowSum = 0; slowN = 0; }
     }
     if (lite && ts - lastDraw < 30) return;                                          /* ~30 fps in lite mode */
     lastDraw = ts;
@@ -338,7 +341,7 @@
   }
   /* Everything heavy starts AFTER the first paint, so the page (and its LCP text) is never waiting for the animation.
      The animation uses no web fonts, so it does not wait for them either. */
-  function start() { buildInk(); layout(); if (RM) draw(0); else raf = requestAnimationFrame(loop); }
+  function start() { if (weak) { lite = true; document.documentElement.classList.add('lite'); } buildInk(); layout(); if (RM) draw(0); else raf = requestAnimationFrame(loop); }
   function startAfterPaint() { requestAnimationFrame(function () { setTimeout(start, 0); }); }
   addEventListener('resize', function () { layout(); if (RM) draw(0); });
   if ('IntersectionObserver' in window) {

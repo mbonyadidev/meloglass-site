@@ -9,7 +9,7 @@
   var base = (window.MELO_REVIEWS || []).slice(), mine = [], remote = [];
   if (!API) { try { mine = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { mine = []; } }
   var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-  function stars(n) { n = Math.max(0, Math.min(5, n | 0)); var s = ''; for (var i = 1; i <= 5; i++) s += STAR.replace('<svg', '<svg class="' + (i <= n ? 'on' : '') + '"'); return '<div class="stars" aria-label="' + (EN() ? n + ' out of 5' : fa(n) + ' از ۵') + '">' + s + '</div>'; }
+  function stars(n) { n = Math.max(0, Math.min(5, n | 0)); var s = ''; for (var i = 1; i <= 5; i++) s += STAR.replace('<svg', '<svg class="' + (i <= n ? 'on' : '') + '"'); return '<div class="stars" role="img" aria-label="' + (EN() ? n + ' out of 5' : fa(n) + ' از ۵') + '">' + s + '</div>'; }
   function esc(t) { var d = document.createElement('div'); d.textContent = String(t == null ? '' : t); return d.innerHTML; }
 
   /* approved reviews from the server: shape is re-checked here even though the Worker already validates it */
