@@ -2,13 +2,15 @@
 .hero{position:relative;height:100vh;height:100svh}
 .stage{position:relative;height:100%;overflow:hidden}
 #heroCanvas,#heroInk{position:absolute;inset:0;width:100%;height:100%}
-#heroInk{overflow:visible;pointer-events:none;filter:drop-shadow(0 0 12px rgba(153,113,255,.45));animation:ink-glow 5s ease-in-out infinite}
-@keyframes ink-glow{50%{filter:drop-shadow(0 0 22px rgba(85,189,255,.6))}}
+#heroInk{overflow:visible;pointer-events:none;filter:drop-shadow(0 0 9px rgba(153,113,255,.5))}
+.lite #heroInk{filter:none}   /* js/hero.js adds .lite on slow devices */
 .hero-cta{
   position:absolute;left:0;right:0;bottom:10vh;text-align:center;padding:0 16px;
-  opacity:0;transform:translateY(30px) scale(.96);transition:opacity .6s,transform .8s var(--sp);pointer-events:none;
+  /* Visible from the very first paint (this text is the page's LCP element). Only transform is animated: an element with
+     opacity:0 is never an LCP candidate, which is what made PageSpeed report NO_LCP. */
+  animation:cta-in .9s var(--sp) .15s both;
 }
-.hero-cta.show{opacity:1;transform:none;pointer-events:auto}
+@keyframes cta-in{from{transform:translateY(26px) scale(.97)}}
 .hero-cta p{margin-bottom:18px;color:var(--m);font-size:1.05rem}
 .hero-cta .btn+.btn{margin-inline-start:10px}
 @media(max-width:520px){.hero-cta .btn{padding:11px 22px}.hero-cta .btn+.btn{margin:10px 0 0}}
@@ -20,4 +22,4 @@
 .caret{display:inline-block;width:2px;height:1.15em;margin-inline-start:5px;vertical-align:-.2em;border-radius:2px;background:linear-gradient(180deg,var(--b),var(--k));animation:caret-blink 1s steps(2,start) infinite}
 @keyframes caret-blink{to{visibility:hidden}}
 @media(max-width:700px){.hero-cta .tagline{min-height:3.9em}}
-@media(prefers-reduced-motion:reduce){#heroInk{animation:none}.caret{animation:none}}
+@media(prefers-reduced-motion:reduce){.caret{animation:none}.hero-cta{animation:none}}

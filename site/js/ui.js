@@ -61,6 +61,15 @@
   var rl = $('#revList');
   if (rl && 'MutationObserver' in window) new MutationObserver(watch).observe(rl, { childList: true });
 
+  /* animated icons only run while they are on screen */
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('ioicons');
+    var iio = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('vis', e.isIntersecting); }); }, { rootMargin: '120px' });
+    var watchIcons = function () { $$('.ico:not([data-iv])').forEach(function (el) { el.setAttribute('data-iv', ''); iio.observe(el); }); };
+    watchIcons();
+    setTimeout(watchIcons, 600);      /* icons that features.js clones into the tab bar */
+  }
+
   /* cursor glow on feature cards */
   $$('.f-card').forEach(function (c) {
     c.addEventListener('pointermove', function (e) {
@@ -80,7 +89,7 @@
     a.querySelector('small').textContent = 'باز کردن لینک'; el.parentNode.replaceChild(a, el);
   });
 
-  if (I18N) I18N.refresh();     /* translate the labels created above */
+  if (I18N && I18N.lang === 'en') I18N.refresh();     /* translate the labels created above (Persian is the source language: nothing to do) */
 
   /* current year: Persian calendar in Persian, Gregorian in English */
   function setYear() {

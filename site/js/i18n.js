@@ -155,7 +155,10 @@
   function skipped(el) { while (el && el !== document.body) { if (el.id && SKIP[el.id]) return true; el = el.parentNode; } return false; }
   function has(k) { return Object.prototype.hasOwnProperty.call(EN, k); }
 
+  var translated = false;
   function translate(lang) {
+    if (lang !== 'en' && !translated) return;        /* page is already Persian and was never switched: nothing to restore */
+    translated = true;
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
     list.forEach(function (n) {

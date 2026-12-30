@@ -35,7 +35,7 @@
       /* glass bar standing on the baseline */
       var g = ctx.createLinearGradient(0, base - h, 0, base);
       g.addColorStop(0, 'rgba(' + rgb + ',.62)'); g.addColorStop(1, 'rgba(' + rgb + ',.12)');
-      ctx.save(); ctx.shadowColor = 'rgba(' + rgb + ',.55)'; ctx.shadowBlur = 12;
+      ctx.save(); if (!document.documentElement.classList.contains('lite')) { ctx.shadowColor = 'rgba(' + rgb + ',.55)'; ctx.shadowBlur = 12; }
       ctx.fillStyle = g; rr(x, base - h, bw, h, bw / 2); ctx.fill(); ctx.restore();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.34)'; rr(x + .5, base - h + .5, bw - 1, h - 1, bw / 2); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(x + bw * .22, base - h + 5, Math.max(1.5, bw * .14), Math.max(2, h - 10), 2); ctx.fill();

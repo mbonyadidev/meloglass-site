@@ -50,7 +50,7 @@
 
   /* ---------- wordmark (SVG outlines) ---------- */
   var segs = [], glyphs = [], total = 1, TW = T.box[2] - T.box[0];
-  (function buildInk() {
+  function buildInk() {
     var order = [];
     T.glyphs.forEach(function (g, gi) {
       var fp = document.createElementNS(NS, 'path');
@@ -83,12 +83,12 @@
       g.cx = bb.x + bb.width / 2; g.cy = bb.y + bb.height / 2; g.mx = mx; g.my = my;
       g.rx = rnd(-1, 1); g.ry = rnd(-1, 1); g.rr = rnd(-1, 1);
     });
-  })();
+  }
 
   /* ---------- layout ---------- */
-  var W = 0, H = 0, D = 1, G = {};
+  var W = 0, H = 0, D = 1, G = {}, lite = false;
   function layout() {
-    D = Math.min(window.devicePixelRatio || 1, 2);
+    D = Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5);
     W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
     cv.width = Math.round(W * D); cv.height = Math.round(H * D); ctx.setTransform(D, 0, 0, D, 0, 0);
     ink.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -116,7 +116,7 @@
     ctx.save(); ctx.translate(x, (top + bottom) / 2); ctx.rotate(ang); ctx.globalAlpha = clamp(al);
     var fa = .28 + .64 * solid, g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
     g.addColorStop(0, rgb(c, fa)); g.addColorStop(.5, rgb(c, fa * .75)); g.addColorStop(1, rgb(c, fa * .95));
-    ctx.shadowColor = rgb(c, .55); ctx.shadowBlur = 8 + 12 * (1 - solid);
+    if (!lite) { ctx.shadowColor = rgb(c, .55); ctx.shadowBlur = 8 + 12 * (1 - solid); }
     rr(-w / 2, -h / 2, w, h, w / 2); ctx.fillStyle = g; ctx.fill();
     ctx.shadowBlur = 0; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,' + (.55 - .3 * solid) + ')'; ctx.stroke();
     if (w > 5) { rr(-w * .3, -h / 2 + w * .45, w * .2, Math.max(0, h - w * .9), w * .1); ctx.fillStyle = 'rgba(255,255,255,' + (.38 - .18 * solid) + ')'; ctx.fill(); }
@@ -171,10 +171,11 @@
     ctx.beginPath(); ctx.arc(cx, cy, be * Math.max(W, H) * .45, 0, 6.2832); ctx.stroke();
     var b2 = eo(clamp((bu - .12) / .88));
     ctx.strokeStyle = rgb(PINK, .4 * al); ctx.beginPath(); ctx.arc(cx, cy, b2 * Math.max(W, H) * .32, 0, 6.2832); ctx.stroke();
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = lite ? 0 : 10;
     for (i = 0; i < parts.length; i++) {
       p = parts[i];
-      ctx.shadowColor = rgb(p.c, .8); ctx.fillStyle = rgb(p.c, Math.pow(al, 1.3));
+      if (!lite) ctx.shadowColor = rgb(p.c, .8);
+      ctx.fillStyle = rgb(p.c, Math.pow(al, 1.3));
       ctx.beginPath(); ctx.arc(p.x + Math.cos(p.a) * p.sp * be, p.y + Math.sin(p.a) * p.sp * be + 46 * bu * bu, p.r * (1 - .5 * bu), 0, 6.2832); ctx.fill();
     }
     ctx.restore();
@@ -311,15 +312,34 @@
     step('hold');
   }
 
+  /* Adaptive quality: if frames take too long (slow phone, PageSpeed's throttled CPU) switch to "lite" mode:
+     no glow/shadows, 1x canvas, 30 fps. The look stays the same, it just costs far less main-thread time. */
+  var lastTs = 0, lastDraw = 0, slowSum = 0, slowN = 0;
+  function goLite() {
+    if (lite) return;
+    lite = true; document.documentElement.classList.add('lite');
+    layout();                                              /* re-size the canvas at 1x */
+  }
   function loop(ts) {
+    raf = requestAnimationFrame(loop);
     if (!T0) T0 = ts;
+    if (document.hidden) { T0 += ts - (lastTs || ts); lastTs = ts; return; }     /* tab in background: freeze the story */
+    var dt = lastTs ? ts - lastTs : 16; lastTs = ts;
+    if (!lite && visible && el > .3) {                                              /* measure real frame time */
+      slowSum += Math.min(dt, 120); slowN++;
+      if (slowN >= 20) { if (slowSum / slowN > 26) goLite(); slowSum = 0; slowN = 0; }
+    }
+    if (lite && ts - lastDraw < 30) return;                                          /* ~30 fps in lite mode */
+    lastDraw = ts;
     el = Math.max(0, (ts - T0) / 1000);
     var idx = Math.floor(el / CYCLE);
     if (idx !== cycleIdx) { cycleIdx = idx; initBars(); }       /* new random bar positions every loop */
     if (visible) draw(ts / 1000);
-    raf = requestAnimationFrame(loop);
   }
-  function start() { layout(); if (RM) draw(0); else raf = requestAnimationFrame(loop); }
+  /* Everything heavy starts AFTER the first paint, so the page (and its LCP text) is never waiting for the animation.
+     The animation uses no web fonts, so it does not wait for them either. */
+  function start() { buildInk(); layout(); if (RM) draw(0); else raf = requestAnimationFrame(loop); }
+  function startAfterPaint() { requestAnimationFrame(function () { setTimeout(start, 0); }); }
   addEventListener('resize', function () { layout(); if (RM) draw(0); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
@@ -328,5 +348,5 @@
       visible = v;
     }, { rootMargin: '100px' }).observe(hero);
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  startAfterPaint();
 })();

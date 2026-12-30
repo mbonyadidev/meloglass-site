@@ -1,6 +1,7 @@
 /* Floating music icons behind the whole page. */
 (function () {
   'use strict';
+  function build() {
   var ICONS = [
     '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',                                  /* double note */
     '<path d="M10 18V4l7 3"/><circle cx="7.5" cy="18" r="2.5"/>',                                                                      /* single note */
@@ -37,4 +38,8 @@
     box.appendChild(el);
   }
   document.body.insertBefore(box, document.body.firstChild);
+  }
+  /* purely decorative: created once the page has painted and the browser is idle */
+  var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(build, { timeout: 2500 }); };
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
 })();

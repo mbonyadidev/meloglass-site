@@ -41,13 +41,16 @@ html[data-theme="light"]{
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:clip}
 body{
-  margin:0;background:var(--bg);color:var(--t);font-family:var(--font);font-weight:400;line-height:1.95;
+  margin:0;color:var(--t);font-family:var(--font);font-weight:400;line-height:1.95;
   font-synthesis-weight:none;overflow-x:hidden;overflow-x:clip;
+}
+/* soft colour glows: a fixed layer of their own (background-attachment:fixed forces a full repaint on every scroll frame) */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-image:
     radial-gradient(60vw 40vh at 85% 6%,var(--body-g1),transparent),
     radial-gradient(50vw 40vh at 8% 45%,var(--body-g2),transparent),
     radial-gradient(45vw 35vh at 85% 80%,var(--body-g3),transparent);
-  background-attachment:fixed;
 }
 img,svg{max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -87,7 +90,7 @@ ul{padding:0;list-style:none}
   position:relative;display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;max-width:calc(100vw - 16px);pointer-events:auto;
   background:var(--nav-bg);
 }
-@keyframes nav-in{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@keyframes nav-in{from{transform:translateY(-30px)}to{transform:none}}
 .nav .ind{
   position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;pointer-events:none;
   background:linear-gradient(180deg,var(--ind-a),var(--ind-b));border:1px solid var(--ind-bd);
@@ -131,6 +134,12 @@ ul{padding:0;list-style:none}
   .rv{opacity:1;translate:none;scale:none;filter:none}
 }
 
+/* slow devices: js/hero.js adds .lite to <html> -> drop the most expensive decorations */
+.lite .bg-icons svg{filter:none}
+.lite .ico::after{animation:none}
+/* icon animations only run while the icon is on screen (js/ui.js adds .vis) */
+.ioicons .ico:not(.vis),.ioicons .ico:not(.vis) *,.ioicons .ico:not(.vis)::after{animation-play-state:paused}
+
 /* page layers above the floating background icons */
 .hero,main,.foot{position:relative;z-index:1}
 
@@ -170,9 +179,9 @@ html[dir="ltr"] body{line-height:1.7}
     radial-gradient(circle at 50% 50%,transparent 50%,rgba(153,113,255,.22) 72%,rgba(85,189,255,.34) 100%);
   border:1.5px solid var(--ring-hi);
   box-shadow:inset 0 0 14px rgba(255,255,255,.5),inset 0 -7px 14px rgba(244,114,182,.28),0 0 24px var(--ring-tint);
-  -webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8);
   -webkit-mask-image:radial-gradient(circle,transparent 46%,#000 60%);mask-image:radial-gradient(circle,transparent 46%,#000 60%);
 }
+.ctl-item.pop .bub{-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8)}
 .ctl-item.pop .b1{animation:bub-pop 1s cubic-bezier(.16,.8,.24,1) both}
 .ctl-item.pop .b2{animation:bub-pop2 .85s cubic-bezier(.16,.8,.24,1) .12s both}
 @keyframes bub-pop{0%{opacity:0;transform:scale(.86)}14%{opacity:1;transform:scale(1.35,1.22)}40%{opacity:.95;transform:scale(1.7,1.82)}100%{opacity:0;transform:scale(2.7)}}

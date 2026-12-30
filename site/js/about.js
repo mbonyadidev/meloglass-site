@@ -71,7 +71,7 @@
     vctx.clearRect(0, 0, VW, VH);
     var bw = VW / BARS, i, g = vctx.createLinearGradient(0, 0, VW, 0);
     g.addColorStop(0, '#9971ff'); g.addColorStop(.5, '#55bdff'); g.addColorStop(1, '#f472b6');
-    vctx.fillStyle = g; vctx.shadowColor = 'rgba(153,113,255,.6)'; vctx.shadowBlur = 8;
+    vctx.fillStyle = g; if (!document.documentElement.classList.contains('lite')) { vctx.shadowColor = 'rgba(153,113,255,.6)'; vctx.shadowBlur = 8; }
     for (i = 0; i < BARS; i++) {
       var f = i / BARS, e = Math.sin(t * 2.1 + i * .55) * Math.sin(t * 1.3 + i * .21 + 1.7);
       var amp = (.22 + .78 * Math.abs(e)) * (1 - .45 * Math.abs(f - .45)) * (.55 + .45 * Math.sin(t * 3.1 + 2));
@@ -80,12 +80,18 @@
     }
   }
 
-  function loop(ts) { update(); viz(ts / 1000); requestAnimationFrame(loop); }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: '50px' }).observe(scene);
-  else visible = true;
+  var running = false, ready = false;
+  function loop(ts) {                                   /* runs only while the scene is on screen (it used to run forever) */
+    if (!visible || document.hidden) { running = false; return; }
+    update(); viz(ts / 1000); requestAnimationFrame(loop);
+  }
+  function kick() { if (ready && visible && !running) { running = true; requestAnimationFrame(loop); } }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { rootMargin: '50px' }).observe(scene);
+  else { visible = true; }
+  document.addEventListener('visibilitychange', kick);
   addEventListener('resize', function () { layout(); sizeViz(); });
   addEventListener('melo:lang', function () { layout(); sizeViz(); });      /* texts change length */
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    layout(); sizeViz(); requestAnimationFrame(loop);
+    layout(); sizeViz(); ready = true; kick();
   });
 })();
