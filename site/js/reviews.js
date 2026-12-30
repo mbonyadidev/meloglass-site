@@ -28,7 +28,7 @@
 
   /* ---- layout: auto-scrolling strip on phones, pages of 4 (animated) on desktop ---- */
   var pager = document.getElementById('revPager'), mq = matchMedia('(max-width: 820px)'), RMQ = matchMedia('(prefers-reduced-motion: reduce)');
-  var PER = 4, page = 0, allRev = [], anim = null;
+  var PER = 6, page = 0, allRev = [], anim = null;
   function card(r) {
     var tag = r.sample ? '<span class="tag">' + esc(t('نمونه')) + '</span>' : (r.local ? '<span class="tag">' + esc(t('فقط روی این دستگاه')) + '</span>' : '');
     var nm = (EN() && r.name_en) || r.name, tx = (EN() && r.text_en) || r.text;
@@ -39,7 +39,7 @@
   function draw() {
     clearAnims();
     if (mq.matches) {                                           /* phone: endless strip */
-      pager.hidden = true; list.className = 'rev-list marquee';
+      pager.hidden = true; list.className = 'rev-list marquee'; list.style.minHeight = '';
       var cards = allRev.map(card), per = Math.max(1, Math.ceil(2400 / (Math.max(1, cards.length) * 316)));
       var group = ''; for (var i = 0; i < per; i++) group += cards.join('');
       var secs = Math.max(24, Math.round(Math.max(1, cards.length) * per * 316 / 42));
@@ -50,7 +50,24 @@
     page = Math.min(page, pagesCount() - 1);
     list.innerHTML = allRev.slice(page * PER, page * PER + PER).map(card).join('');
     drawPager();
+    lockHeight();
   }
+  /* Desktop: the list always has the height of its tallest page, so the page selector below it stays in the same place
+     on every page (the last page has fewer / shorter cards and used to pull it upwards). */
+  function lockHeight() {
+    list.style.minHeight = '';
+    if (mq.matches || pagesCount() < 2 || !list.clientWidth) return;
+    var m = document.createElement('div'), h = 0, i;
+    m.className = 'rev-list'; m.setAttribute('aria-hidden', 'true');
+    m.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:' + list.clientWidth + 'px';
+    list.parentNode.appendChild(m);
+    for (i = 0; i < pagesCount(); i++) { m.innerHTML = allRev.slice(i * PER, i * PER + PER).map(card).join(''); h = Math.max(h, m.offsetHeight); }
+    list.parentNode.removeChild(m);
+    list.style.minHeight = h + 'px';
+  }
+  var lhT = 0, lhSoon = function () { clearTimeout(lhT); lhT = setTimeout(function () { if (!mq.matches) { lockHeight(); if (!pager.hidden) placeInd(false); } }, 150); };
+  addEventListener('resize', lhSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lhSoon);
   var lastInd = null;                                            /* where the liquid indicator was, so it can glide to the new page */
   function clearAnims() {                                        /* the "out" animation uses fill:forwards (opacity 0): it MUST be cancelled or the list stays invisible */
     anim = null;
@@ -159,12 +176,9 @@
       pick.forEach(function (x, i) { x.classList.toggle('on', i < val); x.setAttribute('aria-checked', String(i + 1 === val)); });
     });
   });
+  /* Turnstile is loaded and shown only when the visitor starts filling in the form (first focus on any field, e.g. the name);
+     the submit handler also calls loadTurnstile() as a fallback. */
   form.addEventListener('focusin', loadTurnstile, { once: true });
-  form.addEventListener('pointerenter', loadTurnstile, { once: true });
-  if ('IntersectionObserver' in window) {
-    var tio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadTurnstile(); tio.disconnect(); } }, { rootMargin: '500px 0px' });
-    tio.observe(form);
-  } else loadTurnstile();
 
   var ERR = {
     captcha: 'تأیید «ربات نبودن» انجام نشد؛ چند ثانیه صبر کن و دوباره امتحان کن.',
